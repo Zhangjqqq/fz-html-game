@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B4A38">
+<title>圣诞钱包 · 圣诞盲盒开奖了</title>
+<style>
+  /* ========== 基础 ========== */
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: #17231E;
+    background: #F5F2EA;
+    -webkit-font-smoothing: antialiased;
+    touch-action: manipulation;
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #E5484D; outline-offset: 2px; }
+
+  :root {
+    --red: #E5484D;
+    --red-deep: #C2262E;
+    --green-900: #07352A;
+    --green-800: #0B4A38;
+    --green-700: #0E6B4F;
+    --cream: #F5F2EA;
+    --ink: #17231E;
+    --muted: #7C8A83;
+    --line: #ECE9E1;
+    --gold: #C9A227;
+  }
+
+  /* ========== 桌面舞台 / 手机外壳 ========== */
+  .stage {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(1100px 760px at 50% 0%, #12382C 0%, #081712 55%, #050D0A 100%);
+  }
+  #snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .phone {
+    position: relative;
+    z-index: 2;
+    width: 390px;
+    height: 844px;
+    height: min(844px, 94vh);
+    height: min(844px, 94dvh);
+    padding: 9px;
+    border-radius: 50px;
+    background: #0b0f0d;
+    box-shadow: 0 50px 100px -20px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .08), inset 0 0 0 2px #1b2420;
+  }
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 41px;
+    overflow: hidden;
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+  }
+  .scroller {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .scroller::-webkit-scrollbar { display: none; }
+
+  @media (max-width: 639px) {
+    .stage { display: block; background: var(--cream); }
+    #snow { display: none; }
+    .phone { width: 100vw; height: 100dvh; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    .screen { border-radius: 0; }
+  }
+
+  /* ========== 顶部资产区 ========== */
+  .hero {
+    position: relative;
+    padding: 20px 22px 24px;
+    color: #fff;
+    background:
+      radial-gradient(circle at 88% 4%, rgba(229, 72, 77, .38), transparent 44%),
+      radial-gradient(circle at 6% 96%, rgba(255, 214, 140, .12), transparent 46%),
+      linear-gradient(160deg, #0D6249 0%, #0A4A38 55%, #073A2D 100%);
+    border-radius: 0 0 28px 28px;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.55) 1px, transparent 1.6px),
+      radial-gradient(circle, rgba(255,255,255,.35) 1px, transparent 1.6px),
+      radial-gradient(circle, rgba(255,255,255,.25) 1.2px, transparent 2px);
+    background-size: 110px 90px, 150px 130px, 210px 170px;
+    background-position: 12px 18px, 60px 50px, 30px 90px;
+    opacity: .5;
+  }
+  .hero > * { position: relative; z-index: 1; }
+
+  .brandrow { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: #FFF6EC;
+    display: grid; place-items: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .18);
+  }
+  .brand-name { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+  .brand-tag {
+    font-size: 10px; font-weight: 600; letter-spacing: 2px;
+    padding: 3px 7px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .35);
+    color: rgba(255, 255, 255, .85);
+    margin-left: 2px;
+  }
+  .bell-btn {
+    position: relative;
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(255, 255, 255, .12);
+  }
+  .bell-btn .dot {
+    position: absolute; top: 8px; right: 9px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #FF5A5F;
+    box-shadow: 0 0 0 2px #0D5A43;
+  }
+
+  .acct-row {
+    margin-top: 20px;
+    display: flex; align-items: center; gap: 4px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, .82);
+  }
+  .acct-row svg { opacity: .8; }
+
+  .balance-row {
+    display: flex; align-items: baseline; gap: 6px;
+    margin-top: 8px;
+    line-height: 1;
+  }
+  .balance-num {
+    font-family: "DIN Alternate", "Bahnschrift", "Barlow", "Helvetica Neue", Arial, sans-serif;
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    font-variant-numeric: tabular-nums;
+    transition: transform .18s ease;
+  }
+  .balance-num.bump { transform: scale(1.035); }
+  .balance-unit { font-size: 17px; font-weight: 600; opacity: .9; margin-left: 2px; }
+
+  .pill-row { margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 26px; padding: 0 11px;
+    border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: rgba(255, 255, 255, .14);
+    color: #B9F5D6;
+  }
+  .pill.gain {
+    background: rgba(255, 116, 106, .24);
+    color: #FFD3CD;
+  }
+  .pill.pop { animation: pillPop .5s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes pillPop {
+    0% { transform: scale(.82); opacity: .4; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .hero-actions { margin-top: 16px; display: flex; gap: 10px; }
+  .ghost-btn {
+    height: 34px; padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .45);
+    color: #fff;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: .5px;
+    background: rgba(255, 255, 255, .06);
+    transition: background .15s ease, transform .1s ease;
+  }
+  .ghost-btn:active { background: rgba(255, 255, 255, .18); transform: scale(.97); }
+
+  /* ========== 隐藏大奖：债务模式 ========== */
+  .hero.debt {
+    background:
+      radial-gradient(circle at 88% 4%, rgba(255, 211, 122, .22), transparent 46%),
+      radial-gradient(circle at 6% 96%, rgba(229, 72, 77, .3), transparent 48%),
+      linear-gradient(160deg, #3D1414 0%, #240D0E 55%, #140708 100%);
+  }
+  .cur-coin { display: none; align-self: center; margin-right: 3px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .4)); }
+  .hero.debt .cur-coin { display: inline-flex; animation: coinIn .6s cubic-bezier(.2, 1.5, .4, 1) both; }
+  @keyframes coinIn {
+    0% { transform: scale(.2) rotate(-120deg); opacity: 0; }
+    100% { transform: none; opacity: 1; }
+  }
+  .hero.debt .balance-unit { font-size: 15px; letter-spacing: 1px; }
+  .pill.debt-pill {
+    background: rgba(229, 72, 77, .34);
+    color: #FFE3DA;
+    box-shadow: inset 0 0 0 1px rgba(255, 211, 122, .38);
+  }
+
+  /* ========== 内容区 ========== */
+  .content { padding: 16px 16px 0; }
+
+  /* 赠礼横幅 */
+  .banner {
+    width: 100%;
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px;
+    background: #fff;
+    border-radius: 18px;
+    text-align: left;
+    box-shadow: 0 6px 20px rgba(23, 35, 30, .06), 0 0 0 1px rgba(23, 35, 30, .03);
+    transition: transform .12s ease;
+    position: relative;
+  }
+  .banner:not(.done):active { transform: scale(.985); }
+  .banner-icon {
+    position: relative;
+    flex: none;
+    width: 46px; height: 46px;
+    border-radius: 15px;
+    background: linear-gradient(150deg, #F25A5F, #C7262E);
+    display: grid; place-items: center;
+    box-shadow: 0 8px 16px rgba(197, 38, 46, .32);
+  }
+  .banner:not(.done) .banner-icon::after {
+    content: "";
+    position: absolute; inset: -4px;
+    border-radius: 19px;
+    border: 1.5px solid rgba(229, 72, 77, .55);
+    animation: ring 1.8s ease-out infinite;
+  }
+  @keyframes ring {
+    0% { transform: scale(.92); opacity: .9; }
+    100% { transform: scale(1.22); opacity: 0; }
+  }
+  .banner-text { flex: 1; min-width: 0; }
+  .banner-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--ink); }
+  .banner-sub { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+  .banner-cta {
+    flex: none;
+    height: 30px; padding: 0 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #F25A5F, #D5323A);
+    color: #fff; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 2px;
+    box-shadow: 0 6px 14px rgba(213, 50, 58, .32);
+    white-space: nowrap;
+  }
+  .banner.done { background: #F3F8F4; box-shadow: 0 0 0 1px rgba(14, 107, 79, .12); cursor: default; }
+  .banner.done.debt { background: #FBF3E8; box-shadow: 0 0 0 1px rgba(185, 34, 42, .16); cursor: pointer; }
+  .banner.done.debt .banner-icon { background: linear-gradient(150deg, #4A3214, #1C1209); box-shadow: 0 8px 16px rgba(28, 18, 9, .3); }
+  .banner.done.debt .banner-text .banner-title { color: #8E1B21; }
+  .banner.done .banner-icon {
+    background: linear-gradient(150deg, #1B8A65, #0C5A43);
+    box-shadow: 0 8px 16px rgba(12, 90, 67, .25);
+  }
+  .banner.done .banner-icon::after { display: none; }
+  .banner .icon-check { display: none; }
+  .banner.done .icon-gift { display: none; }
+  .banner.done .icon-check { display: block; }
+  .banner-done-tag {
+    display: none;
+    flex: none;
+    height: 26px; padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(14, 107, 79, .1);
+    color: #0E6B4F;
+    font-size: 12px; font-weight: 700;
+    align-items: center;
+  }
+  .banner.done .banner-cta { display: none; }
+  .banner.done .banner-done-tag { display: inline-flex; }
+
+  /* 卡片通用 */
+  .card {
+    margin-top: 12px;
+    background: #fff;
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 6px 20px rgba(23, 35, 30, .06), 0 0 0 1px rgba(23, 35, 30, .03);
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .card-title { font-size: 15px; font-weight: 700; }
+  .card-more { font-size: 12px; color: var(--muted); }
+
+  /* 还款计划 */
+  .pay-panel {
+    display: none;
+    border: 1px solid rgba(197, 38, 46, .12);
+    background: linear-gradient(180deg, #FFFDFC 0%, #FFFFFF 60%);
+  }
+  .pay-panel.show { display: block; animation: riseIn .5s cubic-bezier(.2, .9, .25, 1) both; }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .pay-remain { font-size: 12px; color: var(--red-deep); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    background: #F3F1EB;
+    border-radius: 12px;
+  }
+  .seg-btn {
+    height: 34px;
+    border-radius: 9px;
+    font-size: 13px; font-weight: 600;
+    color: #6B7872;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .seg-btn.active {
+    background: #fff;
+    color: var(--red-deep);
+    box-shadow: 0 2px 8px rgba(23, 35, 30, .1);
+  }
+  .seg-note {
+    margin: 10px 2px 12px;
+    min-height: 36px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #5F6D66;
+    transition: opacity .15s ease;
+  }
+  .seg-note.fade { opacity: 0; }
+  .pay-btn {
+    width: 100%;
+    height: 50px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #F25A5F 0%, #D5323A 60%, #B9222A 100%);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    box-shadow: 0 10px 22px rgba(197, 38, 46, .32);
+    transition: transform .1s ease, filter .15s ease;
+  }
+  .pay-btn:active { transform: scale(.98); filter: brightness(.96); }
+  .pay-btn.shake { animation: shake .38s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+  }
+  .pay-actions { display: flex; flex-direction: column; }
+  .reject-btn {
+    display: none;
+    width: 100%;
+    height: 42px;
+    margin-top: 10px;
+    border-radius: 13px;
+    background: #fff;
+    color: #8E1B21;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    border: 1px solid rgba(185, 34, 42, .32);
+    transition: transform .1s ease, background .15s ease;
+  }
+  .pay-panel.debt-mode .reject-btn { display: block; }
+  .reject-btn:active { transform: scale(.98); background: #FFF4EE; }
+  .pay-actions.swapped { flex-direction: column-reverse; }
+  .pay-actions.swapped .reject-btn { margin-top: 0; margin-bottom: 10px; }
+
+  /* 近期动态 */
+  .ledger-list { list-style: none; margin: 0; padding: 0; }
+  .ledger-list li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+  }
+  .ledger-list li:first-child { border-top: 0; }
+  .ledger-list li.is-new { animation: rowIn .45s ease both; }
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateY(-8px); background: rgba(229, 72, 77, .1); }
+    to { opacity: 1; transform: translateY(0); background: transparent; }
+  }
+  .ledger-list li.gift-row { background: rgba(229, 72, 77, .07); border-radius: 10px; border-top: 0; padding: 10px 8px; margin: 0 -8px 2px; }
+  .tx-ic {
+    flex: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 700;
+    background: #F1EFE9;
+    color: #5F6D66;
+  }
+  .tx-ic.up { background: #FEECEC; color: #D5323A; }
+  .tx-ic.down { background: #E8F6EF; color: #128A62; }
+  .tx-ic.gift { background: linear-gradient(150deg, #F25A5F, #C7262E); color: #fff; }
+  .tx-ic.debt { background: linear-gradient(150deg, #4A3214, #1C1209); color: #FFD37A; }
+  .gift-row.debt-row { background: rgba(185, 34, 42, .09); }
+  .tx-mid { flex: 1; min-width: 0; }
+  .tx-name { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-time { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+  .tx-amt { flex: none; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tx-amt.up { color: var(--red); }
+  .tx-amt.down { color: #128A62; }
+
+  .footnote {
+    text-align: center;
+    margin: 18px 0 8px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #A2ADA7;
+  }
+  .replay-row { text-align: center; padding-bottom: 26px; display: none; }
+  .replay-row.show { display: block; }
+
+  /* ========== 资产走势（隐藏大奖） ========== */
+  .asset-card { display: none; overflow: hidden; }
+  .asset-card.show { display: block; animation: riseIn .5s cubic-bezier(.2, .9, .25, 1) both; }
+  .asset-badge {
+    font-size: 12px; font-weight: 700;
+    color: #B9222A;
+    background: rgba(185, 34, 42, .08);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .asset-chart { margin: 0 -4px; }
+  .asset-chart svg { display: block; width: 100%; height: 132px; overflow: visible; }
+  #assetPath { stroke-dasharray: 1000; stroke-dashoffset: 1000; }
+  .asset-card.play #assetPath { animation: drawAsset 2.3s cubic-bezier(.25, .55, .3, 1) .1s forwards; }
+  @keyframes drawAsset { to { stroke-dashoffset: 0; } }
+  #assetArea { opacity: 0; }
+  .asset-card.play #assetArea { animation: areaIn 1s ease 1.4s forwards; }
+  @keyframes areaIn { to { opacity: 1; } }
+  .asset-dot { opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .asset-card.play .asset-dot { animation: dotIn .45s ease 2s forwards, dotPulse 1.5s ease-in-out 2.5s infinite; }
+  @keyframes dotIn { to { opacity: 1; } }
+  @keyframes dotPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
+  .asset-foot {
+    margin-top: 4px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11.5px;
+    color: #7C8A83;
+    font-variant-numeric: tabular-nums;
+  }
+  .asset-foot b { color: #B9222A; font-weight: 700; }
+
+  /* 底部标语 */
+  .slogan {
+    display: none;
+    margin: 22px 0 2px;
+    text-align: center;
+    font-family: "Songti SC", "STZhongsong", "Source Han Serif SC", "SimSun", serif;
+    font-size: 25px; font-weight: 700;
+    letter-spacing: 6px; text-indent: 6px;
+    color: #B9222A;
+  }
+  .slogan.show { display: block; animation: sloganIn 1s cubic-bezier(.2, .8, .3, 1) both; }
+  .slogan small {
+    display: block;
+    margin-top: 9px;
+    font-family: "DIN Alternate", "Bahnschrift", "Helvetica Neue", Arial, sans-serif;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 3px; text-indent: 3px;
+    color: #B9A26A;
+  }
+  .slogan::before, .slogan::after {
+    content: "";
+    display: block;
+    width: 72px; height: 1px;
+    margin: 0 auto;
+    background: linear-gradient(90deg, transparent, rgba(185, 34, 42, .5), transparent);
+  }
+  .slogan::before { margin-bottom: 12px; }
+  .slogan::after { margin-top: 12px; }
+  @keyframes sloganIn {
+    from { opacity: 0; letter-spacing: 14px; transform: translateY(10px); }
+    to { opacity: 1; letter-spacing: 6px; transform: none; }
+  }
+  .replay-btn {
+    font-size: 12px;
+    color: #8B9791;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 6px 10px;
+  }
+
+  /* ========== 启动页 ========== */
+  .splash {
+    position: absolute; inset: 0; z-index: 60;
+    background:
+      radial-gradient(circle at 82% 10%, rgba(229, 72, 77, .35), transparent 46%),
+      linear-gradient(165deg, #0E6B4F 0%, #083B2E 70%, #06291F 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff;
+    transition: opacity .45s ease, visibility .45s ease;
+  }
+  .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-logo {
+    width: 76px; height: 76px; border-radius: 24px;
+    background: #FFF6EC;
+    display: grid; place-items: center;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, .3);
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-5px) scale(1.03); }
+  }
+  .splash-name { margin-top: 16px; font-size: 22px; font-weight: 700; letter-spacing: 4px; text-indent: 4px; }
+  .splash-sub { margin-top: 6px; font-size: 11px; letter-spacing: 3px; color: rgba(255, 255, 255, .6); }
+  .splash-loading {
+    position: absolute; bottom: 64px; left: 0; right: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    font-size: 12.5px; letter-spacing: .5px; color: rgba(255, 255, 255, .78);
+  }
+  .spinner {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, .22);
+    border-top-color: #fff;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ========== 弹层通用 ========== */
+  .backdrop {
+    position: absolute; inset: 0; z-index: 40;
+    background: rgba(6, 20, 15, .58);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0; visibility: hidden;
+    transition: opacity .3s ease, visibility .3s ease;
+  }
+  .backdrop.show { opacity: 1; visibility: visible; }
+
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 41;
+    max-height: 93%;
+    display: flex; flex-direction: column;
+    background: #FBFAF6;
+    border-radius: 26px 26px 0 0;
+    transform: translateY(104%);
+    visibility: hidden;
+    transition: transform .42s cubic-bezier(.22, .9, .25, 1), visibility .42s;
+    box-shadow: 0 -20px 50px rgba(0, 0, 0, .28);
+  }
+  .sheet.open { transform: translateY(0); visibility: visible; }
+  .sheet-head {
+    flex: none;
+    position: relative;
+    height: 54px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700;
+  }
+  .sheet-close {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #EFEDE6;
+    display: grid; place-items: center;
+  }
+  .sheet-body {
+    flex: 1; min-height: 0;
+    overflow-y: auto;
+    padding: 2px 18px 18px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sheet-body::-webkit-scrollbar { display: none; }
+
+  /* ========== 抽奖（盲盒）弹层 ========== */
+  #drawBackdrop { z-index: 42; }
+  #drawSheet { z-index: 43; }
+  .draw-intro {
+    margin: 0 0 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: #7C8A83;
+  }
+  .draw-stage {
+    position: relative;
+    min-height: 250px;
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff;
+    --rc: rgba(207, 227, 216, .55);
+    background:
+      radial-gradient(circle at 82% 8%, rgba(229, 72, 77, .34), transparent 46%),
+      radial-gradient(circle at 10% 96%, rgba(255, 214, 140, .14), transparent 42%),
+      linear-gradient(160deg, #0E6449 0%, #0A4A38 55%, #07382B 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 -60px 80px -46px var(--rc);
+    transition: box-shadow .35s ease;
+  }
+  .draw-stage::before {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.5) 1px, transparent 1.6px),
+      radial-gradient(circle, rgba(255,255,255,.3) 1px, transparent 1.6px);
+    background-size: 86px 72px, 132px 112px;
+    background-position: 10px 12px, 44px 36px;
+    opacity: .5;
+  }
+  .draw-stage[data-rarity="legend"] { --rc: #FFD37A; }
+  .draw-stage[data-rarity="epic"]   { --rc: #D8A8FF; }
+  .draw-stage[data-rarity="rare"]   { --rc: #8FD6FF; }
+  .draw-stage[data-rarity="common"] { --rc: #CFE3D8; }
+  .draw-stage[data-rarity="hidden"] {
+    --rc: #FFD37A;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(255, 198, 92, .34), transparent 58%),
+      radial-gradient(circle at 10% 96%, rgba(229, 72, 77, .3), transparent 46%),
+      linear-gradient(160deg, #2E1D0C 0%, #180F08 55%, #0B0605 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 211, 122, .4), inset 0 -60px 80px -46px rgba(255, 211, 122, .38), 0 0 34px rgba(255, 196, 92, .18);
+  }
+  .draw-stage[data-rarity="hidden"] .mono {
+    color: #2A1305;
+    background: linear-gradient(150deg, #FFE3A6, #E2A93C);
+    border-color: #FFE3A6;
+    box-shadow: 0 0 0 6px rgba(255, 211, 122, .14), 0 10px 26px rgba(0, 0, 0, .4);
+  }
+  .draw-stage[data-rarity="hidden"] .res-name { font-size: 20px; letter-spacing: 0; color: #FFE7B4; }
+  .draw-stage[data-rarity="hidden"] .res-from { color: rgba(255, 227, 180, .82); }
+  .draw-stage[data-rarity="hidden"] .res-flavor { color: rgba(255, 227, 180, .6); }
+
+  .draw-idle, .draw-roll, .draw-result {
+    position: relative; z-index: 1;
+    display: none;
+    flex-direction: column; align-items: center;
+    text-align: center;
+    padding: 0 16px;
+  }
+  .draw-stage.is-idle .draw-idle { display: flex; }
+  .draw-stage.is-rolling .draw-roll { display: flex; }
+  .draw-stage.is-result .draw-result { display: flex; }
+
+  .draw-idle svg { animation: floatGift 2.2s ease-in-out infinite; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .28)); }
+  @keyframes floatGift {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-8px) rotate(3deg); }
+  }
+  .draw-idle p { margin: 14px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, .7); letter-spacing: .5px; }
+
+  .roll-tag {
+    font-size: 11px; letter-spacing: 3px; text-indent: 3px;
+    color: rgba(255, 255, 255, .65);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .1);
+  }
+  .roll-gift {
+    margin-top: 16px;
+    font-family: "DIN Alternate", "Bahnschrift", "Helvetica Neue", Arial, sans-serif;
+    font-size: 34px; font-weight: 800;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 4px 16px rgba(0, 0, 0, .25);
+  }
+  .roll-name { margin-top: 8px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .82); }
+  .draw-stage.is-rolling .draw-roll { animation: rollPulse .16s ease-in-out infinite alternate; }
+  @keyframes rollPulse {
+    from { transform: scale(.985); opacity: .85; }
+    to { transform: scale(1.015); opacity: 1; }
+  }
+
+  .rarity {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 24px; padding: 0 11px;
+    border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: 1.5px;
+    color: var(--rc);
+    background: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .22);
+  }
+  .mono {
+    margin-top: 12px;
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 30px; font-weight: 800;
+    color: var(--rc);
+    background: rgba(255, 255, 255, .08);
+    border: 2px solid var(--rc);
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, .05), 0 10px 22px rgba(0, 0, 0, .22);
+    animation: monoPop .5s cubic-bezier(.2, 1.5, .4, 1) both;
+  }
+  @keyframes monoPop {
+    0% { transform: scale(.4) rotate(-18deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .res-name {
+    margin-top: 12px;
+    font-family: "DIN Alternate", "Bahnschrift", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 23px; font-weight: 800;
+    letter-spacing: .5px;
+    animation: fadeUp .45s .08s ease both;
+  }
+  .res-from { margin-top: 5px; font-size: 12.5px; color: rgba(255, 255, 255, .78); animation: fadeUp .45s .16s ease both; }
+  .res-flavor { margin-top: 3px; font-size: 11.5px; color: rgba(255, 255, 255, .55); animation: fadeUp .45s .24s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .confetti { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+  .confetti i {
+    position: absolute; top: -12px;
+    display: block;
+    animation: confettiFall 1.2s cubic-bezier(.2, .6, .4, 1) both;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+    100% { transform: translate3d(var(--dx, 0px), 290px, 0) rotate(var(--rot, 540deg)); opacity: 0; }
+  }
+
+  .draw-btn-row { margin-top: 14px; }
+  .reroll-btn {
+    display: none;
+    margin: 10px auto 0;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #8B9791;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .reroll-btn.show { display: block; }
+
+  .pool {
+    margin-top: 14px;
+    padding: 12px 12px 10px;
+    border-radius: 14px;
+    background: #F3F1EA;
+    display: none;
+  }
+  .pool.show {
+    display: block;
+    animation: poolIn .42s cubic-bezier(.2, .8, .3, 1) both;
+  }
+  @keyframes poolIn {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
+    to { opacity: 1; transform: none; }
+  }
+  .pool-title { display: flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: 1px; color: #8B9791; }
+  .pool-title em { font-style: normal; letter-spacing: 0; color: #B4A16A; }
+  .pool-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(139,151,145,.28), transparent); }
+  .pool-list { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pool-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 24px; padding: 0 9px;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 11.5px; font-weight: 600;
+    color: #525F59;
+    font-variant-numeric: tabular-nums;
+  }
+  .pool-chip i { width: 6px; height: 6px; border-radius: 50%; display: block; }
+  .pool-note {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed rgba(139, 151, 145, .32);
+    display: flex; align-items: center; gap: 7px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #6E7B75;
+  }
+  .pool-note-tag {
+    flex: none;
+    height: 18px; padding: 0 6px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #3A2A14, #1C1209);
+    color: #FFD37A;
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    display: inline-flex; align-items: center;
+  }
+  .pool-note-text { flex: 1; min-width: 0; }
+  .pool-note-text b { color: #B9222A; font-weight: 700; }
+  .pool-note-count {
+    flex: none;
+    font-weight: 700;
+    color: #B9222A;
+    font-variant-numeric: tabular-nums;
+  }
+  .pool-note-count:empty { display: none; }
+  .pool-note.done .pool-note-tag { background: linear-gradient(135deg, #FFE3A6, #D9A23C); color: #3A2410; }
+
+  /* ========== 赠送凭证 ========== */
+  .cert {
+    position: relative;
+    padding: 18px 18px 16px;
+    border-radius: 8px;
+    background:
+      repeating-linear-gradient(135deg, rgba(201, 162, 39, .045) 0 1px, transparent 1px 9px),
+      linear-gradient(180deg, #FFFDF4 0%, #FFF9E9 100%);
+    border: 1px solid #D8BA6E;
+    box-shadow: inset 0 0 0 3px #FFFDF4, inset 0 0 0 4px rgba(201, 162, 39, .5), 0 10px 26px rgba(120, 90, 20, .1);
+    color: #3B4A43;
+    font-family: "Songti SC", "STZhongsong", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
+    overflow: hidden;
+  }
+  .cert-top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: #56665D;
+  }
+  .cert-top span:nth-child(2) { text-align: center; font-weight: 700; color: #2F4038; }
+  .cert-top span:last-child { text-align: right; }
+  .cert-en {
+    margin-top: 16px;
+    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 10px;
+    letter-spacing: .42em;
+    text-indent: .42em;
+    color: #B08A2E;
+  }
+  .cert-title {
+    margin: 6px 0 0;
+    text-align: center;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-indent: 4px;
+    color: #0B4A38;
+  }
+  .cert-rule {
+    display: flex; align-items: center; gap: 10px;
+    margin: 12px 6px 4px;
+    color: #C9A227;
+    font-size: 10px;
+  }
+  .cert-rule span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 162, 39, .7), transparent); }
+  .cert-amount {
+    display: flex; align-items: baseline; justify-content: center; gap: 6px;
+    margin-top: 4px;
+    color: #B9222A;
+    line-height: 1;
+  }
+  .cert-amount .num {
+    font-family: "DIN Alternate", "Bahnschrift", Georgia, serif;
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cert-amount .unit { font-size: 18px; font-weight: 700; }
+  .cert-cn {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 4px;
+    text-indent: 4px;
+    color: #56665D;
+  }
+  .cert-line {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #2F4038;
+  }
+  .cert-quote {
+    margin: 9px 4px 0;
+    padding-right: 46px;
+    font-size: 12.5px;
+    line-height: 1.9;
+    text-align: justify;
+    color: #51615A;
+  }
+  .cert-seal {
+    position: absolute;
+    right: 12px; bottom: 38px;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    text-align: center;
+    font-size: 12px; font-weight: 700; line-height: 1.15; letter-spacing: 1px;
+    color: rgba(196, 40, 44, .8);
+    border: 2px solid rgba(196, 40, 44, .65);
+    transform: rotate(-14deg);
+    opacity: .88;
+    mix-blend-mode: multiply;
+  }
+  .cert-seal::before {
+    content: "";
+    position: absolute; inset: 4px;
+    border-radius: 50%;
+    border: 1px dashed rgba(196, 40, 44, .6);
+  }
+  .cert-foot {
+    margin-top: 16px;
+    padding-top: 9px;
+    border-top: 1px dashed rgba(201, 162, 39, .55);
+    display: flex; justify-content: space-between; gap: 8px;
+    font-size: 10px;
+    letter-spacing: .5px;
+    color: #8C7B5A;
+  }
+  .cert.debt {
+    background:
+      repeating-linear-gradient(135deg, rgba(185, 34, 42, .055) 0 1px, transparent 1px 9px),
+      linear-gradient(180deg, #FFFAF5 0%, #FFF1E8 100%);
+    border-color: #D08A6A;
+    box-shadow: inset 0 0 0 3px #FFFAF5, inset 0 0 0 4px rgba(185, 34, 42, .42), 0 10px 26px rgba(120, 30, 20, .13);
+    color: #4A3A34;
+  }
+  .cert.debt .cert-title { color: #8E1B21; }
+  .cert.debt .cert-amount { color: #1F120C; }
+  .cert.debt .cert-amount .unit { font-size: 16px; color: #B9222A; }
+  .cert.debt .cert-en { color: #B9222A; }
+  .cert.debt .cert-rule { color: #D08A6A; }
+  .cert.debt .cert-rule span { background: linear-gradient(90deg, transparent, rgba(185, 34, 42, .55), transparent); }
+  .cert.debt .cert-line { color: #3B2420; }
+  .accept-btn {
+    margin-top: 14px;
+    width: 100%; height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #F25A5F 0%, #D5323A 60%, #B9222A 100%);
+    color: #fff;
+    font-size: 17px; font-weight: 700;
+    letter-spacing: 3px;
+    box-shadow: 0 12px 24px rgba(197, 38, 46, .3);
+    transition: transform .1s ease;
+  }
+  .accept-btn:active { transform: scale(.98); }
+  .accept-btn:disabled { filter: grayscale(.25); opacity: .9; }
+  .accept-note {
+    margin: 10px 0 0;
+    text-align: center;
+    font-size: 11px;
+    color: #9AA6A0;
+  }
+
+  /* ========== 拒收 · 优惠方案弹层 ========== */
+  #offerBackdrop { z-index: 46; }
+  #offerSheet { z-index: 47; max-height: 88%; }
+  .offer-sheet .sheet-body { padding: 2px 18px 22px; }
+  .offer-pane { display: none; }
+  .offer-pane.show { display: block; animation: offerIn .36s cubic-bezier(.2, .85, .3, 1) both; }
+  @keyframes offerIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  .offer-hero {
+    position: relative;
+    margin-top: 2px;
+    padding: 20px 18px 18px;
+    border-radius: 20px;
+    text-align: center;
+    color: #FFE9C9;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 88% 0%, rgba(255, 211, 122, .3), transparent 48%),
+      linear-gradient(155deg, #5A1418 0%, #3A0D10 58%, #24080A 100%);
+    box-shadow: 0 14px 28px rgba(58, 13, 16, .28);
+  }
+  .offer-hero::before {
+    content: "";
+    position: absolute; inset: 6px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 211, 122, .28);
+    pointer-events: none;
+  }
+  .offer-seal {
+    position: absolute; top: 12px; right: 12px;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    color: #FFE3A6;
+    border: 1.5px solid rgba(255, 211, 122, .65);
+    transform: rotate(12deg);
+  }
+  .offer-kicker {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 9px; letter-spacing: .28em;
+    color: rgba(255, 211, 122, .65);
+  }
+  .offer-title {
+    margin: 8px 0 0;
+    font-size: 22px; font-weight: 700;
+    letter-spacing: 3px; text-indent: 3px;
+    color: #FFE7B4;
+  }
+  .offer-sub { margin: 6px 0 0; font-size: 11.5px; letter-spacing: 1px; color: rgba(255, 227, 180, .68); }
+  .offer-list {
+    list-style: none;
+    margin: 14px 0 0; padding: 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .offer-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 11px 12px;
+    border-radius: 13px;
+    background: #F7F3EA;
+    font-size: 12.5px; line-height: 1.55;
+    color: #52453C;
+  }
+  .offer-list i {
+    flex: none;
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    display: grid; place-items: center;
+    background: linear-gradient(150deg, #A8242B, #6E1418);
+    color: #FFE3A6;
+    font-style: normal; font-size: 11px; font-weight: 700;
+  }
+  .offer-take {
+    margin-top: 16px;
+    width: 100%; height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #F25A5F 0%, #D5323A 60%, #B9222A 100%);
+    color: #fff;
+    font-size: 17px; font-weight: 700; letter-spacing: 3px;
+    box-shadow: 0 12px 24px rgba(197, 38, 46, .3);
+    transition: transform .1s ease;
+  }
+  .offer-take:active { transform: scale(.98); }
+  .offer-fine { margin: 10px 0 0; text-align: center; font-size: 10.5px; color: #9AA6A0; }
+
+  .offer-loading { padding: 26px 4px 18px; text-align: center; }
+  .offer-load-label { font-size: 13px; color: #6B7872; letter-spacing: .4px; }
+  .offer-load-ratio {
+    margin-top: 16px;
+    font-family: "DIN Alternate", "Bahnschrift", "Helvetica Neue", Arial, sans-serif;
+    font-size: 30px; font-weight: 700;
+    color: #8E1B21;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .offer-load-bar {
+    margin-top: 18px;
+    height: 10px;
+    border-radius: 999px;
+    background: #F1EDE4;
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(60, 40, 20, .08);
+  }
+  .offer-load-bar i {
+    display: block; height: 100%; width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #F25A5F, #B9222A);
+  }
+  .offer-load-foot {
+    margin-top: 10px;
+    display: flex; align-items: baseline; justify-content: space-between;
+    font-size: 11px; color: #8B9791;
+    font-variant-numeric: tabular-nums;
+  }
+  .offer-load-foot #offerLoadPct { font-weight: 700; color: #B9222A; font-size: 12px; }
+
+  .offer-res-label { margin-top: 6px; text-align: center; font-size: 12px; letter-spacing: 1.5px; color: #8B9791; }
+  .offer-res-num {
+    margin-top: 6px;
+    text-align: center;
+    font-family: "DIN Alternate", "Bahnschrift", "Helvetica Neue", Arial, sans-serif;
+    font-size: 62px; font-weight: 800;
+    line-height: 1;
+    letter-spacing: 1px;
+    color: #B9222A;
+    font-variant-numeric: tabular-nums;
+  }
+  .offer-res-unit { margin-top: 6px; text-align: center; font-size: 12px; letter-spacing: 1px; color: #9AA6A0; }
+  .family-card {
+    margin-top: 18px;
+    padding: 16px 14px 14px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #FFF9F1 0%, #FFF4E6 100%);
+    border: 1px solid rgba(185, 34, 42, .16);
+    box-shadow: 0 8px 20px rgba(120, 50, 20, .07);
+  }
+  .offer-pane.show .family-card { animation: familyIn .5s cubic-bezier(.2, .9, .3, 1.06) .1s both; }
+  @keyframes familyIn {
+    from { opacity: 0; transform: translateY(18px) scale(.96); }
+    to { opacity: 1; transform: none; }
+  }
+  .family-head { display: flex; flex-direction: column; gap: 3px; }
+  .family-title { font-size: 16px; font-weight: 700; color: #8E1B21; letter-spacing: 1px; }
+  .family-sub { font-size: 11.5px; color: #9B8B7C; }
+  .family-people {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 5px;
+  }
+  .family-btn {
+    height: 36px;
+    padding: 0;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid rgba(185, 34, 42, .16);
+    font-size: 12.5px; font-weight: 700;
+    color: #7A6256;
+    font-variant-numeric: tabular-nums;
+    transition: transform .12s ease, background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .family-btn:active { transform: scale(.94); }
+  .family-btn.active {
+    background: linear-gradient(150deg, #A8242B, #6E1418);
+    border-color: #6E1418;
+    color: #FFE3A6;
+    box-shadow: 0 5px 12px rgba(110, 20, 24, .3);
+  }
+  .family-total {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(185, 34, 42, .22);
+    display: flex; align-items: baseline; justify-content: center; gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .family-total-label { font-size: 12px; color: #8B7A6C; }
+  .family-total-num {
+    display: inline-block;
+    font-family: "DIN Alternate", "Bahnschrift", "Helvetica Neue", Arial, sans-serif;
+    font-size: 26px; font-weight: 800;
+    line-height: 1;
+    color: #B9222A;
+  }
+  .family-total-unit { font-size: 12px; font-weight: 700; color: #B9222A; }
+  .family-total.pop .family-total-num { animation: numPop .28s ease; }
+  @keyframes numPop {
+    0% { transform: scale(1.16); }
+    100% { transform: scale(1); }
+  }
+  .offer-ok { margin-top: 16px; }
+
+  /* ========== 入账遮罩 ========== */
+  .credit {
+    position: absolute; inset: 0; z-index: 50;
+    display: grid; place-items: center;
+    background: rgba(6, 20, 15, .6);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    opacity: 0; visibility: hidden;
+    transition: opacity .28s ease, visibility .28s;
+  }
+  .credit.show { opacity: 1; visibility: visible; }
+  .credit-card {
+    width: 264px;
+    padding: 24px 22px 22px;
+    border-radius: 22px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+    transform: scale(.94);
+    transition: transform .32s cubic-bezier(.2, 1.2, .4, 1);
+  }
+  .credit.show .credit-card { transform: scale(1); }
+  .credit-label { font-size: 12px; letter-spacing: 2px; color: var(--muted); }
+  .credit-num {
+    margin-top: 8px;
+    font-family: "DIN Alternate", "Bahnschrift", "Helvetica Neue", Arial, sans-serif;
+    font-size: 40px; font-weight: 700;
+    color: var(--red-deep);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .credit-num small { font-size: 16px; margin-left: 4px; }
+  .credit-bar {
+    margin-top: 16px;
+    height: 6px;
+    border-radius: 999px;
+    background: #F1EEE7;
+    overflow: hidden;
+  }
+  .credit-bar i {
+    display: block; height: 100%; width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #F25A5F, #B9222A);
+  }
+  .credit-sub { margin-top: 12px; font-size: 11.5px; color: #8B9791; }
+
+  /* ========== 明信片（收下债务后） ========== */
+  .postcard-veil {
+    position: absolute; inset: 0; z-index: 52;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 24px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 36%, rgba(140, 24, 28, .42), transparent 62%),
+      rgba(9, 8, 8, .84);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden;
+    transition: opacity .32s ease, visibility .32s ease;
+  }
+  .postcard-veil.show { opacity: 1; visibility: visible; }
+  .postcard {
+    position: relative;
+    width: 100%; max-width: 318px;
+    padding: 20px 22px 19px;
+    border-radius: 7px;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 32px, rgba(146, 116, 76, .16) 32px 33px),
+      linear-gradient(155deg, #FFFDF6 0%, #FBF3E0 56%, #F5E8CF 100%);
+    border: 1px solid #E0CEAD;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .7), inset 0 -34px 48px -34px rgba(150, 110, 60, .4);
+    color: #3B2A20;
+    font-family: "Songti SC", "STZhongsong", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
+    transform: rotate(-9deg) translateY(34px) scale(.86);
+    opacity: 0;
+    transition: transform .62s cubic-bezier(.2, .95, .25, 1.12), opacity .4s ease;
+  }
+  .postcard-veil.show .postcard {
+    transform: rotate(-1.8deg) translateY(0) scale(1);
+    opacity: 1;
+    transition-delay: .06s;
+  }
+  .postcard::before, .postcard::after {
+    content: "";
+    position: absolute; left: 0; right: 0;
+    height: 5px;
+    background: repeating-linear-gradient(135deg, #B9222A 0 9px, #FFF9EC 9px 18px, #2F5D50 18px 27px, #FFF9EC 27px 36px);
+    opacity: .72;
+  }
+  .postcard::before { top: 0; }
+  .postcard::after { bottom: 0; }
+  .pc-label {
+    margin-top: 8px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 9px; letter-spacing: .28em;
+    color: #A8895C;
+  }
+  .pc-title {
+    margin: 6px 0 0;
+    padding-right: 62px;
+    font-size: 20px; font-weight: 700;
+    letter-spacing: 2px;
+    line-height: 1.3;
+    color: #7E1A1E;
+  }
+  .pc-divider {
+    display: flex; align-items: center; gap: 9px;
+    margin: 11px 0 4px;
+    color: #C29A55; font-size: 9px;
+  }
+  .pc-divider span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(185, 34, 42, .5), transparent); }
+  .pc-msg {
+    margin: 8px 0 0;
+    font-size: 15.5px;
+    line-height: 2.02;
+    letter-spacing: .6px;
+    color: #35251C;
+  }
+  .pc-sign {
+    margin-top: 12px;
+    text-align: right;
+    font-size: 14.5px; font-weight: 700;
+    letter-spacing: 1px;
+    color: #5A2418;
+  }
+  .pc-date {
+    margin-top: 3px;
+    text-align: right;
+    font-size: 10.5px; letter-spacing: 1.5px;
+    color: #A8895C;
+  }
+  .pc-stamp {
+    position: absolute; top: 19px; right: 18px;
+    width: 52px; height: 62px;
+    padding: 4px;
+    border-radius: 2px;
+    background: linear-gradient(150deg, #A8242B 0%, #6E1418 55%, #3E0B0E 100%);
+    border: 1.5px solid #FFF9EC;
+    outline: 1px dashed rgba(185, 34, 42, .5);
+    outline-offset: 1px;
+    box-shadow: 0 4px 10px rgba(80, 20, 10, .25), inset 0 0 0 1px rgba(255, 227, 166, .55);
+    color: #FFE3A6;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    font-weight: 700;
+    transform: rotate(3.5deg);
+  }
+  .pc-stamp span { font-size: 9.5px; letter-spacing: 2px; text-indent: 2px; opacity: .9; }
+  .pc-stamp b { font-size: 22px; line-height: 1; }
+  .pc-mark {
+    position: absolute; top: 45px; right: 38px;
+    width: 86px; height: 58px;
+    pointer-events: none;
+    opacity: .82;
+  }
+  .pc-btn {
+    margin-top: 24px;
+    width: auto; min-width: 212px;
+    height: 48px;
+    padding: 0 30px;
+    border-radius: 999px;
+    font-size: 15.5px;
+    letter-spacing: 2px;
+    transform: translateY(14px);
+    opacity: 0;
+    transition: transform .42s cubic-bezier(.2, .9, .3, 1), opacity .42s ease;
+  }
+  .postcard-veil.show .pc-btn { transform: none; opacity: 1; transition-delay: .26s; }
+  .pc-btn:active { transform: scale(.97); }
+  .pc-hint {
+    margin: 11px 0 0;
+    text-align: center;
+    font-size: 11px; letter-spacing: .6px;
+    color: rgba(255, 232, 204, .58);
+    opacity: 0;
+    transition: opacity .4s ease .34s;
+  }
+  .postcard-veil.show .pc-hint { opacity: 1; }
+
+  /* ========== 推送通知条 ========== */
+  .push {
+    position: absolute; top: 12px; left: 10px; right: 10px; z-index: 45;
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 12px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .22);
+    transform: translateY(-150%);
+    opacity: 0;
+    transition: transform .5s cubic-bezier(.2, 1.1, .3, 1), opacity .35s ease;
+    pointer-events: none;
+  }
+  .push.show { transform: translateY(0); opacity: 1; }
+  .push-icon {
+    flex: none; width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(150deg, #F25A5F, #C7262E);
+    display: grid; place-items: center;
+  }
+  .push-mid { flex: 1; min-width: 0; }
+  .push-title { display: block; font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+  .push-sub { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+  .push-time { align-self: flex-start; font-size: 11px; color: var(--muted); }
+
+  /* ========== Toast ========== */
+  .toast {
+    position: absolute; left: 50%; bottom: 96px; z-index: 55;
+    max-width: 82%;
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: rgba(18, 30, 24, .93);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, 10px);
+    transition: opacity .25s ease, transform .25s ease;
+    pointer-events: none;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .3);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <div class="phone">
+    <div class="screen">
+
+      <div class="scroller" id="scroller">
+        <!-- 顶部资产区 -->
+        <header class="hero" id="hero">
+          <div class="brandrow">
+            <div class="brand">
+              <span class="brand-logo">
+                <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+                  <rect x="2" y="7" width="28" height="21" rx="7" fill="#E5484D"/>
+                  <rect x="2" y="13.2" width="28" height="4.6" fill="#FFF6EC"/>
+                  <circle cx="22.5" cy="15.5" r="3.2" fill="#FFD9A8" stroke="#E5484D" stroke-width="1.4"/>
+                </svg>
+              </span>
+              <span class="brand-name">圣诞钱包</span>
+              <span class="brand-tag">MERRY</span>
+            </div>
+            <button class="bell-btn" id="bellBtn" aria-label="消息">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+              </svg>
+              <span class="dot"></span>
+            </button>
+          </div>
+
+          <div class="acct-row">
+            <span>我的账户</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+
+          <div class="balance-row">
+            <span class="cur-coin" id="curCoin" aria-hidden="true">
+              <svg width="27" height="27" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="11" fill="#F6C453"/>
+                <circle cx="12" cy="12" r="8.5" fill="none" stroke="#A9761D" stroke-width="1.1"/>
+                <path d="M8.4 7.2 12 12.4l3.6-5.2M12 12.4V18M8.6 13.1h6.8M8.6 15.5h6.8" fill="none" stroke="#7A4E0C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="balance-num" id="balanceNum">90.00</span>
+            <span class="balance-unit" id="balanceUnit">斤</span>
+          </div>
+
+          <div class="pill-row">
+            <span class="pill" id="pill">▼ 本月累计亏损 −6.77 斤（−7.00%）</span>
+          </div>
+
+          <div class="hero-actions">
+            <button class="ghost-btn" id="topupBtn">转入热量</button>
+          </div>
+        </header>
+
+        <main class="content">
+          <!-- 赠礼横幅 -->
+          <button class="banner" id="giftBanner" aria-haspopup="dialog">
+            <span class="banner-icon">
+              <svg class="icon-gift" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="8" width="18" height="4" rx="1"/>
+                <path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/>
+                <path d="M12 8v13"/>
+                <path d="M12 8S10.5 3.5 8 4.5 9.5 8 12 8zM12 8s1.5-4.5 4-3.5S14.5 8 12 8z"/>
+              </svg>
+              <svg class="icon-check" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.5l4.5 4.5L19 7.5"/>
+              </svg>
+            </span>
+            <span class="banner-text">
+              <span class="banner-title" id="bannerTitle">圣诞盲盒 · 神秘赠礼</span>
+              <span class="banner-sub" id="bannerSub">1 份圣诞赠礼 · 待抽取</span>
+            </span>
+            <span class="banner-cta" id="bannerCta">去抽奖 ›</span>
+            <span class="banner-done-tag">已到账</span>
+          </button>
+
+          <!-- 资产走势（抽中隐藏大奖后出现） -->
+          <section class="card asset-card" id="assetCard" aria-label="资产走势">
+            <div class="card-head">
+              <span class="card-title">资产走势</span>
+              <span class="asset-badge">−100.00%</span>
+            </div>
+            <div class="asset-chart">
+              <svg viewBox="0 0 320 132" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="assetFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#E5484D" stop-opacity=".24"/>
+                    <stop offset="100%" stop-color="#E5484D" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="assetLine" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#D9A23C"/>
+                    <stop offset="50%" stop-color="#E5484D"/>
+                    <stop offset="100%" stop-color="#8E1B21"/>
+                  </linearGradient>
+                </defs>
+                <g stroke="rgba(23,35,30,.07)" stroke-width="1">
+                  <line x1="0" y1="28" x2="320" y2="28"/>
+                  <line x1="0" y1="62" x2="320" y2="62"/>
+                  <line x1="0" y1="96" x2="320" y2="96"/>
+                </g>
+                <path id="assetArea" d="M0 96 L26 92 L48 94 L70 82 L92 86 L114 72 L136 76 L156 62 L172 70 L186 78 L198 84 L206 96 L214 90 L226 110 L240 104 L252 118 L268 114 L286 121 L306 118 L312 122 L312 132 L0 132 Z" fill="url(#assetFill)"/>
+                <path id="assetPath" d="M0 96 L26 92 L48 94 L70 82 L92 86 L114 72 L136 76 L156 62 L172 70 L186 78 L198 84 L206 96 L214 90 L226 110 L240 104 L252 118 L268 114 L286 121 L306 118 L312 122" fill="none" stroke="url(#assetLine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1000" vector-effect="non-scaling-stroke"/>
+                <g class="asset-dot">
+                  <circle cx="312" cy="122" r="9" fill="rgba(229,72,77,.18)"/>
+                  <circle cx="312" cy="122" r="4" fill="#B9222A" stroke="#fff" stroke-width="1.4"/>
+                </g>
+              </svg>
+            </div>
+            <div class="asset-foot">
+              <span>账户净值 <b id="assetFoot">−2.40 万亿元</b></span>
+              <span>12月24日 · 圣诞夜</span>
+            </div>
+          </section>
+
+          <!-- 还款计划（拆开后出现） -->
+          <section class="card pay-panel" id="payPanel" aria-label="还款计划">
+            <div class="card-head">
+              <span class="card-title" id="payTitle">分期 · 还款计划</span>
+              <span class="pay-remain" id="payRemain">剩余应还 0.00 斤</span>
+            </div>
+            <div class="seg" role="tablist" aria-label="还款期限">
+              <button class="seg-btn active" role="tab" aria-selected="true">现在</button>
+              <button class="seg-btn" role="tab" aria-selected="false">明年圣诞</button>
+              <button class="seg-btn" role="tab" aria-selected="false">下辈子</button>
+            </div>
+            <p class="seg-note" id="segNote"></p>
+            <div class="pay-actions" id="payActions">
+              <button class="pay-btn" id="payBtn">立即还清</button>
+              <button class="reject-btn" id="rejectBtn">拒收</button>
+            </div>
+          </section>
+
+          <!-- 近期动态 -->
+          <section class="card" aria-label="近期动态">
+            <div class="card-head">
+              <span class="card-title">近期动态</span>
+              <span class="card-more">全部 ›</span>
+            </div>
+            <ul class="ledger-list" id="ledger">
+              <li>
+                <span class="tx-ic up">餐</span>
+                <span class="tx-mid"><span class="tx-name">平安夜大餐</span><span class="tx-time">12月24日 18:20</span></span>
+                <span class="tx-amt up">+3.20 斤</span>
+              </li>
+              <li>
+                <span class="tx-ic up">餐</span>
+                <span class="tx-mid"><span class="tx-name">姜饼人 × 3</span><span class="tx-time">12月23日 21:05</span></span>
+                <span class="tx-amt up">+0.60 斤</span>
+              </li>
+              <li>
+                <span class="tx-ic up">酒</span>
+                <span class="tx-mid"><span class="tx-name">热红酒 × 2</span><span class="tx-time">12月22日 22:40</span></span>
+                <span class="tx-amt up">+0.40 斤</span>
+              </li>
+              <li>
+                <span class="tx-ic down">跑</span>
+                <span class="tx-mid"><span class="tx-name">夜跑 5 公里</span><span class="tx-time">12月21日 20:10</span></span>
+                <span class="tx-amt down">−0.30 斤</span>
+              </li>
+            </ul>
+          </section>
+
+          <p class="footnote">— 虚构赠礼 · 仅供娱乐 —</p>
+          <p class="slogan" id="slogan">让每个人负起来<small>LET EVERYONE OWE · 圣诞钱包</small></p>
+          <div class="replay-row" id="replayRow">
+            <button class="replay-btn" id="replayBtn">重新体验一次 ↻</button>
+          </div>
+        </main>
+      </div>
+
+      <!-- 抽奖弹层 -->
+      <div class="backdrop" id="drawBackdrop"></div>
+      <section class="sheet" id="drawSheet" role="dialog" aria-modal="true" aria-labelledby="drawSheetTitle" aria-hidden="true">
+        <div class="sheet-head">
+          <span id="drawSheetTitle">圣诞盲盒</span>
+          <button class="sheet-close" id="drawClose" aria-label="关闭">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A5852" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+          </button>
+        </div>
+        <div class="sheet-body">
+          <p class="draw-intro">圣诞老人准备了一份神秘赠礼，拆开看看你的手气</p>
+
+          <div class="draw-stage is-idle" id="drawStage" data-rarity="common">
+            <div class="draw-idle">
+              <svg width="92" height="92" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="10" y="27" width="44" height="30" rx="5" fill="#F25A5F"/>
+                <rect x="6" y="18" width="52" height="13" rx="4" fill="#FF7478"/>
+                <rect x="28" y="18" width="8" height="39" fill="#FFE2A8"/>
+                <path d="M32 18c-3-10-16-11-15-2 1 7 10 5 15 2zm0 0c3-10 16-11 15-2-1 7-10 5-15 2z" fill="none" stroke="#FFE2A8" stroke-width="4" stroke-linejoin="round"/>
+              </svg>
+              <p>每一份都沉甸甸的，放心拆</p>
+            </div>
+
+            <div class="draw-roll">
+              <div class="roll-tag">正在抽取中…</div>
+              <div class="roll-gift" id="rollGift">?? 斤</div>
+              <div class="roll-name" id="rollName">圣诞老人</div>
+            </div>
+
+            <div class="draw-result">
+              <span class="rarity" id="drawRarity">★ 传说</span>
+              <span class="mono" id="drawMono">脂</span>
+              <div class="res-name" id="drawResName">24.00 斤 · 脂肪</div>
+              <div class="res-from" id="drawResFrom">来自 圣诞老人</div>
+              <div class="res-flavor" id="drawResFlavor">一份沉甸甸的祝福</div>
+            </div>
+
+            <div class="confetti" id="confetti" aria-hidden="true"></div>
+          </div>
+
+          <div class="draw-btn-row">
+            <button class="accept-btn" id="drawBtn">开 始 抽 奖</button>
+            <button class="reroll-btn" id="rerollBtn">手气不好？再抽一次 ↻</button>
+          </div>
+
+          <div class="pool" id="drawPoolBox" aria-hidden="true">
+            <div class="pool-title">本期奖池（单位：斤）<em>· 已揭晓</em></div>
+            <div class="pool-list" id="drawPool"></div>
+            <div class="pool-note" id="poolNote">
+              <span class="pool-note-tag" id="poolNoteTag">隐藏</span>
+              <span class="pool-note-text" id="poolNoteText"></span>
+              <span class="pool-note-count" id="poolNoteCount"></span>
+            </div>
+          </div>
+          <p class="accept-note">每份赠礼都按斤计价 · 拆开后不支持退回</p>
+        </div>
+      </section>
+
+      <!-- 礼物详情弹层 -->
+      <div class="backdrop" id="backdrop"></div>
+      <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+        <div class="sheet-head">
+          <span id="sheetTitle">礼物详情</span>
+          <button class="sheet-close" id="sheetClose" aria-label="关闭">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A5852" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+          </button>
+        </div>
+        <div class="sheet-body">
+          <div class="cert" id="cert">
+            <div class="cert-top"><span id="certNo">NO. 0001</span><span id="certSender">圣诞老人</span><span>壹份</span></div>
+            <div class="cert-en">CHRISTMAS</div>
+            <h2 class="cert-title" id="certTitle">脂肪赠送凭证</h2>
+            <div class="cert-rule"><span></span>✦<span></span></div>
+            <div class="cert-amount"><span class="num" id="certAmountNum">24.00</span><span class="unit" id="certAmountUnit">斤</span></div>
+            <div class="cert-cn" id="certCn">壹拾贰公斤整</div>
+            <div class="cert-line" id="certLine">圣诞老人 向你赠送脂肪</div>
+            <p class="cert-quote" id="certQuote">“你说过，过完这个圣诞就开始减肥。快乐已经吃完了，脂肪这一半，一直给你留着呢。”</p>
+            <div class="cert-seal" id="certSeal">圣诞<br>老人</div>
+            <div class="cert-foot"><span>礼物一经拆开，不支持退回</span><span>虚构赠礼 · 仅供娱乐</span></div>
+          </div>
+          <button class="accept-btn" id="acceptBtn">含泪收下</button>
+          <p class="accept-note" id="acceptNote">拆开后即视为同意接受这份沉甸甸的祝福</p>
+        </div>
+      </section>
+
+      <!-- 拒收 · 优惠方案弹层 -->
+      <div class="backdrop" id="offerBackdrop"></div>
+      <section class="sheet offer-sheet" id="offerSheet" role="dialog" aria-modal="true" aria-labelledby="offerSheetTitle" aria-hidden="true">
+        <div class="sheet-head">
+          <span id="offerSheetTitle">优惠方案</span>
+          <button class="sheet-close" id="offerClose" aria-label="关闭">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A5852" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+          </button>
+        </div>
+        <div class="sheet-body">
+          <!-- 第 1 步：方案 -->
+          <div class="offer-pane" id="offerPane">
+            <div class="offer-hero">
+              <span class="offer-seal" aria-hidden="true">特批</span>
+              <div class="offer-kicker">CHRISTMAS SPECIAL OFFER</div>
+              <h3 class="offer-title">债务结清 · 优惠方案</h3>
+              <p class="offer-sub">圣诞老人 特批 · 仅限本人</p>
+            </div>
+            <ul class="offer-list">
+              <li><i>壹</i><span>2.40 万亿元本金与利息，全额纳入本次方案</span></li>
+              <li><i>贰</i><span>由全体家人共同分担，人均只需承担一份</span></li>
+              <li><i>叁</i><span>一次结清，从此账清两讫、轻装过年</span></li>
+            </ul>
+            <button class="offer-take" id="offerTakeBtn">我要这个</button>
+            <p class="offer-fine">优惠方案最终解释权归圣诞老人所有</p>
+          </div>
+
+          <!-- 第 2 步：加载条 -->
+          <div class="offer-pane offer-loading" id="offerLoading">
+            <div class="offer-load-label">正在把 2.40 万亿元摊到每个人头上…</div>
+            <div class="offer-load-ratio">2.4万亿/14.08亿</div>
+            <div class="offer-load-bar"><i id="offerLoadBar"></i></div>
+            <div class="offer-load-foot">
+              <span id="offerLoadHint">正在计算人均债务</span>
+              <span id="offerLoadPct">0%</span>
+            </div>
+          </div>
+
+          <!-- 第 3 步：结果 + 全家一起领 -->
+          <div class="offer-pane" id="offerResult">
+            <div class="offer-res-label">分摊结果 · 你这一份</div>
+            <div class="offer-res-num" id="offerResNum">−1731</div>
+            <div class="offer-res-unit">元 / 人</div>
+            <section class="family-card">
+              <div class="family-head">
+                <span class="family-title">全家一起领，更热闹。</span>
+                <span class="family-sub">选一选，看看全家一共欠多少</span>
+              </div>
+              <div class="family-people" id="familyPeople" role="group" aria-label="全家一起领的人数"></div>
+              <div class="family-total" id="familyTotal">
+                <span class="family-total-label" id="familyTotalLabel">1 人合计应还</span>
+                <span class="family-total-num" id="familyTotalNum">−1731</span>
+                <span class="family-total-unit">元</span>
+              </div>
+            </section>
+            <button class="accept-btn offer-ok" id="offerOkBtn">我知道了</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 入账中遮罩 -->
+      <div class="credit" id="credit" aria-live="polite">
+        <div class="credit-card">
+          <div class="credit-label" id="creditLabel">正在入账</div>
+          <div class="credit-num"><span id="creditNum">0.00</span><small id="creditUnit">斤</small></div>
+          <div class="credit-bar"><i id="creditBar"></i></div>
+          <div class="credit-sub" id="creditSub">圣诞老人正在为你签署赠送凭证…</div>
+        </div>
+      </div>
+
+      <!-- 明信片（收下隐藏大奖后出现） -->
+      <div class="postcard-veil" id="postcard" role="dialog" aria-modal="true" aria-labelledby="postcardTitle" aria-hidden="true">
+        <div class="postcard">
+          <div class="pc-stamp" aria-hidden="true"><span>恒大</span><b>债</b></div>
+          <svg class="pc-mark" viewBox="0 0 86 58" aria-hidden="true">
+            <g fill="none" stroke="#8E1B21" stroke-width="1.3">
+              <circle cx="58" cy="29" r="21"/>
+              <circle cx="58" cy="29" r="16.5" stroke-dasharray="2 3"/>
+              <path d="M2 20c6-4 8 3 14 0s8 3 14 0 8 3 14 0M2 29c6-4 8 3 14 0s8 3 14 0 8 3 14 0M2 38c6-4 8 3 14 0s8 3 14 0 8 3 14 0" stroke-linecap="round"/>
+            </g>
+            <text x="58" y="27.5" text-anchor="middle" font-size="8" font-weight="700" letter-spacing="1" fill="#8E1B21">圣诞邮局</text>
+            <text x="58" y="37" text-anchor="middle" font-size="8" font-weight="700" letter-spacing="1" fill="#8E1B21">12.24</text>
+          </svg>
+          <div class="pc-label">POST CARD · 圣诞邮局</div>
+          <h3 class="pc-title" id="postcardTitle">圣诞老人的明信片</h3>
+          <div class="pc-divider"><span></span>✦<span></span></div>
+          <p class="pc-msg">当年我说，等恒大做大了，<br>一定分你一半。<br>资产那一半，已经分完了。<br>负债这一半，一直给你留着呢。</p>
+          <div class="pc-sign">—— 圣诞老人</div>
+          <div class="pc-date">2026.12.24 · 圣诞夜</div>
+        </div>
+        <button class="accept-btn pc-btn" id="postcardBtn">收下明信片</button>
+        <p class="pc-hint">明信片已随 2.40 万亿元债务一并寄达</p>
+      </div>
+
+      <!-- 到账推送条 -->
+      <div class="push" id="push" role="status">
+        <span class="push-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/><path d="M12 8v13"/>
+          </svg>
+        </span>
+        <span class="push-mid">
+          <span class="push-title" id="pushTitle">圣诞老人赠送的 24 斤脂肪已到账</span>
+          <span class="push-sub">圣诞钱包 · 现在</span>
+        </span>
+        <span class="push-time">现在</span>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast" id="toast" role="status"></div>
+
+      <!-- 启动页 -->
+      <div class="splash" id="splash">
+        <div class="splash-logo">
+          <svg width="44" height="44" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="2" y="7" width="28" height="21" rx="7" fill="#E5484D"/>
+            <rect x="2" y="13.2" width="28" height="4.6" fill="#FFF6EC"/>
+            <circle cx="22.5" cy="15.5" r="3.2" fill="#FFD9A8" stroke="#E5484D" stroke-width="1.4"/>
+          </svg>
+        </div>
+        <div class="splash-name">圣诞钱包</div>
+        <div class="splash-sub">MERRY CHRISTMAS</div>
+        <div class="splash-loading">
+          <span class="spinner"></span>
+          <span>正在加载账户信息…</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================================================================
+   * 礼物池：增删礼物、调概率改这里就行（weight 越大越容易抽中）
+   * ================================================================ */
+  var RARITY = {
+    legend: { label: "传说", color: "#FFD37A" },
+    epic:   { label: "史诗", color: "#D8A8FF" },
+    rare:   { label: "稀有", color: "#8FD6FF" },
+    common: { label: "普通", color: "#CFE3D8" },
+    hidden: { label: "隐藏大奖", color: "#FFD37A" }
+  };
+
+  var GIFT_POOL = [
+    {
+      id: "fat", sender: "圣诞老人", seal: ["圣诞", "老人"], mono: "脂",
+      label: "脂肪", amount: 24, rarity: "legend", weight: 14,
+      amountCn: "壹拾贰公斤整", flavor: "一份沉甸甸的祝福",
+      certTitle: "脂肪赠送凭证", certLine: "圣诞老人 向你赠送脂肪",
+      quote: "“你说过，过完这个圣诞就开始减肥。快乐已经吃完了，脂肪这一半，一直给你留着呢。”",
+      payTitle: "脂肪分期 · 还款计划",
+      tabs: [
+        { label: "现在", note: "立即消耗 24.00 斤，约等于跑步 288 公里，或戒掉圣诞蛋糕 48 块。" },
+        { label: "明年圣诞", note: "明年圣诞老人还会再来一趟。建议今年先吃为敬，明年的事明年再说。" },
+        { label: "下辈子", note: "下辈子注意点。这辈子先这样，节日快乐最重要。" }
+      ],
+      failAdd: 0.30, failTx: "夜宵 · 还款失败",
+      failLines: [
+        "还款失败：检测到您手里还有半块圣诞蛋糕。",
+        "还款失败：跑步机正在被圣诞老人占用。",
+        "还款失败：当前意志力余额不足。",
+        "还款失败：系统建议改为明年再减。",
+        "还款失败：这 0.30 斤是夜宵，已自动入账。"
+      ]
+    },
+    {
+      id: "pudding", sender: "圣诞奶奶", seal: ["圣诞", "奶奶"], mono: "布",
+      label: "圣诞布丁", amount: 8, rarity: "epic", weight: 16,
+      amountCn: "捌斤整", flavor: "甜到另一个胃里",
+      certTitle: "布丁赠送凭证", certLine: "圣诞奶奶 向你赠送圣诞布丁",
+      quote: "“你说过，甜品是装在另一个胃里的。奶奶把布丁端来了，另一个胃也一起打包送给你。”",
+      payTitle: "布丁分期 · 还款计划",
+      tabs: [
+        { label: "现在", note: "立即消耗 8.00 斤，约等于跳绳 96 分钟，且不能边跳边吃。" },
+        { label: "明年圣诞", note: "明年圣诞奶奶还会再端一锅，建议今年先吃为敬。" },
+        { label: "下辈子", note: "下辈子记得许愿天生吃不胖。" }
+      ],
+      failAdd: 0.40, failTx: "布丁续杯 · 还款失败",
+      failLines: [
+        "还款失败：检测到您正在给布丁淋焦糖。",
+        "还款失败：圣诞奶奶又端来一锅，说趁热。",
+        "还款失败：当前意志力余额不足，甜品额度充足。",
+        "还款失败：系统建议改为明年再减。",
+        "还款失败：这 0.40 斤是布丁续杯，已自动入账。"
+      ]
+    },
+    {
+      id: "ginger", sender: "驯鹿鲁道夫", seal: ["驯鹿", "先生"], mono: "饼",
+      label: "姜饼人", amount: 12, rarity: "rare", weight: 16,
+      amountCn: "壹拾贰斤整", flavor: "跑腿的活儿交给他",
+      certTitle: "姜饼赠送凭证", certLine: "驯鹿鲁道夫 向你赠送姜饼人",
+      quote: "“你给驯鹿留了胡萝卜，驯鹿把姜饼人留给了你。它说：吃吧，跑腿的活儿它来。”",
+      payTitle: "姜饼分期 · 还款计划",
+      tabs: [
+        { label: "现在", note: "立即消耗 12.00 斤，约等于给圣诞老人拉雪橇 36 趟。" },
+        { label: "明年圣诞", note: "明年驯鹿还会再驮一箱来，它不嫌沉。" },
+        { label: "下辈子", note: "下辈子许愿要瘦一点，别光要甜一点。" }
+      ],
+      failAdd: 0.25, failTx: "姜饼碎 · 还款失败",
+      failLines: [
+        "还款失败：检测到您正在掰姜饼人的腿。",
+        "还款失败：驯鹿说它还能再驮一箱。",
+        "还款失败：当前意志力余额不足，姜饼额度充足。",
+        "还款失败：系统建议把姜饼人留到明年。",
+        "还款失败：这 0.25 斤是姜饼碎，已自动入账。"
+      ]
+    },
+    {
+      id: "cocoa", sender: "北极精灵", seal: ["北极", "精灵"], mono: "可",
+      label: "热可可", amount: 5, rarity: "rare", weight: 16,
+      amountCn: "伍斤整", flavor: "双份棉花糖，双份热量",
+      certTitle: "可可赠送凭证", certLine: "北极精灵 向你赠送热可可",
+      quote: "“你说过圣诞夜太冷了。精灵给你调了一杯热可可，加了双份棉花糖、双份巧克力酱、双份奶油。热量也一并到账。”",
+      payTitle: "可可分期 · 还款计划",
+      tabs: [
+        { label: "现在", note: "立即消耗 5.00 斤，约等于在雪地里跑 60 公里，或者把杯子放下。" },
+        { label: "明年圣诞", note: "明年精灵会换大杯，而且会加奶盖。" },
+        { label: "下辈子", note: "下辈子做一只只喝露水的精灵。" }
+      ],
+      failAdd: 0.20, failTx: "奶盖 · 还款失败",
+      failLines: [
+        "还款失败：检测到杯底还剩一层棉花糖。",
+        "还款失败：精灵问要不要再来一杯，热的。",
+        "还款失败：当前意志力余额不足，暖手额度充足。",
+        "还款失败：系统建议等雪停了再减。",
+        "还款失败：这 0.20 斤是奶盖，已自动入账。"
+      ]
+    },
+    {
+      id: "feast", sender: "平安夜的你", seal: ["干饭", "本人"], mono: "餐",
+      label: "圣诞大餐", amount: 16, rarity: "common", weight: 20,
+      amountCn: "壹拾陆斤整", flavor: "来自昨晚自己的馈赠",
+      certTitle: "大餐赠送凭证", certLine: "平安夜的你 向今晚的你 赠送圣诞大餐",
+      quote: "“你说过，过节嘛，先吃再说。节日过完了，先吃的那一部分已经消化了。剩下的这一半，一直给你留着呢。”",
+      payTitle: "大餐分期 · 还款计划",
+      tabs: [
+        { label: "现在", note: "立即消耗 16.00 斤，约等于跑步 192 公里，从今晚跑回平安夜。" },
+        { label: "明年圣诞", note: "明年平安夜你还会再点一份，人类很难吸取教训。" },
+        { label: "下辈子", note: "下辈子记得先喝汤，再吃肉。" }
+      ],
+      failAdd: 0.50, failTx: "夜宵 · 还款失败",
+      failLines: [
+        "还款失败：检测到您正在把最后一块火鸡夹进碗里。",
+        "还款失败：平安夜的你说，明天一定开始减。",
+        "还款失败：当前意志力余额不足，冰箱库存充足。",
+        "还款失败：系统建议先把剩菜吃完再谈减肥。",
+        "还款失败：这 0.50 斤是夜宵，已自动入账。"
+      ]
+    },
+    {
+      id: "bonus", sender: "老板", seal: ["老板", "特批"], mono: "奖",
+      label: "年终奖", amount: 10, rarity: "epic", weight: 18,
+      amountCn: "壹拾斤整", flavor: "沉甸甸的，很有分量",
+      certTitle: "年终奖赠送凭证", certLine: "老板 向你赠送年终奖",
+      quote: "“你任劳任怨干了一年，老板决定好好犒劳你。现金那一半，已经发完了。体重这一半，一直给你留着呢。”",
+      payTitle: "年终奖分期 · 还款计划",
+      tabs: [
+        { label: "现在", note: "立即消耗 10.00 斤，约等于跑步 120 公里，或申请年假一天（大概率不批）。" },
+        { label: "明年圣诞", note: "明年老板还会再发一次，形式大概还是体重。" },
+        { label: "下辈子", note: "下辈子记得先把薪酬结构谈清楚。" }
+      ],
+      failAdd: 0.40, failTx: "加班餐 · 还款失败",
+      failLines: [
+        "还款失败：老板说，这都是福报。",
+        "还款失败：检测到您又点了一份加班餐。",
+        "还款失败：当前意志力余额不足，外卖额度充足。",
+        "还款失败：系统建议把体重算进年终奖。",
+        "还款失败：这 0.40 斤是夜宵，已走公司报销。"
+      ]
+    }
+  ];
+
+  /* ================================================================
+   * 隐藏大奖：不在 GIFT_POOL 里展示、不参与普通随机
+   * 累计抽满 HIDDEN_AT 次必出（预览：?gift=debt）
+   * ================================================================ */
+  var HIDDEN_AT = 6;
+
+  var HIDDEN_GIFT = {
+    id: "debt", hidden: true, sender: "圣诞老人", seal: ["圣诞", "老人"], mono: "债",
+    label: "恒大债务", amount: 2.4, unit: "万亿元", dir: -1, rarity: "hidden",
+    amountCn: "贰万肆仟亿元整", flavor: "让每个人负起来",
+    rowIcon: "债", failIcon: "息",
+    certTitle: "债务赠送凭证", certLine: "圣诞老人 向你赠送恒大债务",
+    quote: "“你说过，这辈子总得背点什么。圣诞老人想了想，把 2.4 万亿元的债，轻轻放进了你的账户里。”",
+    payTitle: "债务分期 · 还款计划",
+    tabs: [
+      { label: "现在", note: "立即偿还 2.40 万亿元，约等于每天中 500 万，连续中 1315 年。" },
+      { label: "明年圣诞", note: "明年还有 2.40 万亿元。圣诞老人说别急，反正也还不上。" },
+      { label: "下辈子", note: "下辈子接着还。下下辈子也是。" }
+    ],
+    failAdd: -0.05, failTx: "利息 · 还款失败",
+    failLines: [
+      "还款失败：本金纹丝不动，利息又滚了 500 亿。",
+      "还款失败：检测到您正在申请债务重组。",
+      "还款失败：当前还款能力不足，展期额度充足。",
+      "还款失败：系统建议改为下辈子再还。",
+      "还款失败：这 0.05 万亿元是利息，已自动入账。"
+    ],
+    failEnd: "算了，债多不压身，圣诞快乐。",
+    creditLabel: "正在转移债务",
+    creditSub: "圣诞老人正在为你办理债务转移…",
+    acceptLabel: "含泪收下",
+    acceptNote: "收下后即视为自愿承接全部本金与利息"
+  };
+
+  var CFG = {
+    unit: "斤",
+    base: 96.77,         // 上月基数（用来算累计盈亏）
+    before: 90.00,       // 抽到赠礼前的余额
+    failLimit: 5         // 最多失败几次
+  };
+
+  /* 预览指定礼物：在地址后加 ?gift=fat / pudding / ginger / cocoa / feast / bonus / debt */
+  var forcedId = null;
+  try { forcedId = new URLSearchParams(location.search).get("gift"); } catch (e) {}
+
+  /* ---------- 工具 ---------- */
+  var $ = function (s) { return document.querySelector(s); };
+  var fmt = function (n) { return n.toFixed(2); };
+  var fmtSigned = function (n) { return (n < 0 ? "−" : "") + Math.abs(n).toFixed(2); };
+  var trimNum = function (n) { return String(Math.round(n * 100) / 100); };
+  var signed = function (n) { return (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(2); };
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- 状态 ---------- */
+  var state = {
+    accepted: false,
+    busy: false,
+    balance: CFG.before,
+    fails: 0,
+    lastToast: -1,
+    rolling: false,
+    drawn: null,       // 已抽中的礼物
+    pendingExclude: null,
+    token: 0,
+    draws: 0,          // 已抽次数
+    hiddenGiven: false,// 隐藏大奖是否已开出
+    debt: false,       // 已进入债务模式（主界面切换为货币）
+    postcardOpen: false,
+    debtRevealed: false,
+    rejects: 0,        // 点过几次「拒收」
+    family: 1          // 全家一起领的人数
+  };
+
+  /* ---------- 元素 ---------- */
+  var el = {
+    splash: $("#splash"),
+    hero: $("#hero"),
+    balanceNum: $("#balanceNum"),
+    balanceUnit: $("#balanceUnit"),
+    pill: $("#pill"),
+    topupBtn: $("#topupBtn"),
+    bellBtn: $("#bellBtn"),
+    banner: $("#giftBanner"),
+    bannerTitle: $("#bannerTitle"),
+    bannerSub: $("#bannerSub"),
+    // 抽奖弹层
+    drawBackdrop: $("#drawBackdrop"),
+    drawSheet: $("#drawSheet"),
+    drawClose: $("#drawClose"),
+    drawStage: $("#drawStage"),
+    rollGift: $("#rollGift"),
+    rollName: $("#rollName"),
+    drawRarity: $("#drawRarity"),
+    drawMono: $("#drawMono"),
+    drawResName: $("#drawResName"),
+    drawResFrom: $("#drawResFrom"),
+    drawResFlavor: $("#drawResFlavor"),
+    confetti: $("#confetti"),
+    drawBtn: $("#drawBtn"),
+    rerollBtn: $("#rerollBtn"),
+    drawPool: $("#drawPool"),
+    drawPoolBox: $("#drawPoolBox"),
+    poolNote: $("#poolNote"),
+    poolNoteTag: $("#poolNoteTag"),
+    poolNoteText: $("#poolNoteText"),
+    poolNoteCount: $("#poolNoteCount"),
+    // 礼物详情弹层
+    backdrop: $("#backdrop"),
+    sheet: $("#sheet"),
+    sheetClose: $("#sheetClose"),
+    cert: $("#cert"),
+    certNo: $("#certNo"),
+    certSender: $("#certSender"),
+    certTitle: $("#certTitle"),
+    certAmountNum: $("#certAmountNum"),
+    certAmountUnit: $("#certAmountUnit"),
+    certCn: $("#certCn"),
+    certLine: $("#certLine"),
+    certQuote: $("#certQuote"),
+    certSeal: $("#certSeal"),
+    acceptBtn: $("#acceptBtn"),
+    acceptNote: $("#acceptNote"),
+    // 入账
+    credit: $("#credit"),
+    creditLabel: $("#creditLabel"),
+    creditNum: $("#creditNum"),
+    creditUnit: $("#creditUnit"),
+    creditBar: $("#creditBar"),
+    creditSub: $("#creditSub"),
+    // 明信片
+    postcard: $("#postcard"),
+    postcardBtn: $("#postcardBtn"),
+    // 首页
+    push: $("#push"),
+    pushTitle: $("#pushTitle"),
+    payPanel: $("#payPanel"),
+    payTitle: $("#payTitle"),
+    payRemain: $("#payRemain"),
+    payActions: $("#payActions"),
+    payBtn: $("#payBtn"),
+    rejectBtn: $("#rejectBtn"),
+    // 拒收 · 优惠方案
+    offerBackdrop: $("#offerBackdrop"),
+    offerSheet: $("#offerSheet"),
+    offerClose: $("#offerClose"),
+    offerPane: $("#offerPane"),
+    offerLoading: $("#offerLoading"),
+    offerResult: $("#offerResult"),
+    offerTakeBtn: $("#offerTakeBtn"),
+    offerLoadBar: $("#offerLoadBar"),
+    offerLoadPct: $("#offerLoadPct"),
+    offerLoadHint: $("#offerLoadHint"),
+    offerResNum: $("#offerResNum"),
+    familyPeople: $("#familyPeople"),
+    familyTotal: $("#familyTotal"),
+    familyTotalLabel: $("#familyTotalLabel"),
+    familyTotalNum: $("#familyTotalNum"),
+    offerOkBtn: $("#offerOkBtn"),
+    segBtns: Array.prototype.slice.call(document.querySelectorAll(".seg-btn")),
+    segNote: $("#segNote"),
+    ledger: $("#ledger"),
+    assetCard: $("#assetCard"),
+    assetFoot: $("#assetFoot"),
+    slogan: $("#slogan"),
+    toast: $("#toast"),
+    replayRow: $("#replayRow"),
+    replayBtn: $("#replayBtn")
+  };
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  function toast(msg, duration) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove("show"); }, duration || 2100);
+  }
+
+  function vibrate(ms) {
+    if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} }
+  }
+
+  /* ---------- 数字滚动 ---------- */
+  function animateNumber(node, from, to, duration, formatter, done) {
+    if (reduceMotion || duration <= 0) {
+      node.textContent = formatter(to);
+      if (done) done();
+      return;
+    }
+    var start = performance.now();
+    function frame() {
+      var p = Math.min(1, Math.max(0, (performance.now() - start) / duration));
+      var e = 1 - Math.pow(1 - p, 3);
+      node.textContent = formatter(from + (to - from) * e);
+      if (p < 1) {
+        requestAnimationFrame(frame);
+      } else if (done) {
+        done();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function updatePill() {
+    var cum = state.balance - CFG.base;
+    var pct = Math.abs(cum / CFG.base * 100).toFixed(2);
+    if (state.debt) {
+      var d = Math.abs(state.balance);
+      var dp = (d / HIDDEN_GIFT.amount * 100).toFixed(2);
+      el.pill.className = "pill debt-pill";
+      el.pill.textContent = "▼ 本月累计亏损 −" + fmt(d) + " " + CFG.unit + "（−" + dp + "%）";
+    } else if (cum < 0) {
+      el.pill.className = "pill";
+      el.pill.textContent = "▼ 本月累计亏损 " + signed(cum) + " " + CFG.unit + "（−" + pct + "%）";
+    } else {
+      el.pill.className = "pill gain";
+      el.pill.textContent = "▲ 本月累计盈余 " + signed(cum) + " " + CFG.unit + "（+" + pct + "%）";
+    }
+    el.pill.classList.remove("pop");
+    void el.pill.offsetWidth;
+    el.pill.classList.add("pop");
+  }
+
+  function updateRemain() {
+    var g = state.drawn;
+    if (!g) return;
+    var dir = g.dir || 1;
+    var unit = g.unit || CFG.unit;
+    var diff = state.balance - (CFG.before + dir * g.amount);
+    var remain = dir < 0 ? g.amount + Math.abs(Math.min(0, diff)) : g.amount + Math.max(0, diff);
+    el.payRemain.textContent = "剩余应还 " + fmt(remain) + " " + unit;
+  }
+
+  /* ================================================================
+   * 抽奖
+   * ================================================================ */
+  function rarityOf(g) { return RARITY[g.rarity] || RARITY.common; }
+
+  function randomGift(excludeId) {
+    if (forcedId) {
+      for (var k = 0; k < GIFT_POOL.length; k++) {
+        if (GIFT_POOL[k].id === forcedId) return GIFT_POOL[k];
+      }
+    }
+    var pool = GIFT_POOL.filter(function (g) { return g.id !== excludeId; });
+    if (!pool.length) pool = GIFT_POOL;
+    var total = pool.reduce(function (s, g) { return s + g.weight; }, 0);
+    var r = Math.random() * total;
+    for (var i = 0; i < pool.length; i++) {
+      r -= pool[i].weight;
+      if (r <= 0) return pool[i];
+    }
+    return pool[pool.length - 1];
+  }
+
+  function renderPool() {
+    var html = "";
+    GIFT_POOL.forEach(function (g) {
+      html += '<span class="pool-chip"><i style="background:' + rarityOf(g).color + '"></i>' + trimNum(g.amount) + '斤·' + g.label + '</span>';
+    });
+    el.drawPool.innerHTML = html;
+    renderPoolNote();
+  }
+  /* 隐藏大奖只在备注里提示，不列进奖池标签 */
+  function renderPoolNote() {
+    var cls = "pool-note";
+    if (state.hiddenGiven) {
+      cls += " done";
+      el.poolNoteTag.textContent = "已开出";
+      el.poolNoteText.innerHTML = "隐藏大奖 <b>" + fmt(HIDDEN_GIFT.amount) + " " + HIDDEN_GIFT.unit + " " + HIDDEN_GIFT.label + "</b> 已被你抽中";
+      el.poolNoteCount.textContent = "";
+    } else {
+      el.poolNoteTag.textContent = "隐藏";
+      el.poolNoteText.innerHTML = "另有<b>神秘大奖</b> 1 份，不在上列 · 累计抽满 " + HIDDEN_AT + " 次<b>必出</b>";
+      var left = Math.max(0, HIDDEN_AT - state.draws);
+      el.poolNoteCount.textContent = "已抽 " + state.draws + " / " + HIDDEN_AT + (left > 0 ? " · 还差 " + left + " 次" : "");
+    }
+    el.poolNote.className = cls;
+  }
+  /* 奖池只在抽完揭晓后才渲染并显示 */
+  function hidePool() {
+    el.drawPoolBox.classList.remove("show");
+    el.drawPoolBox.setAttribute("aria-hidden", "true");
+    el.drawPool.innerHTML = "";
+  }
+  function showPool() {
+    renderPool();
+    el.drawPoolBox.classList.add("show");
+    el.drawPoolBox.setAttribute("aria-hidden", "false");
+  }
+
+  function openDraw() {
+    el.drawBackdrop.classList.add("show");
+    el.drawSheet.classList.add("open");
+    el.drawSheet.setAttribute("aria-hidden", "false");
+  }
+
+  function cancelRolling() {
+    state.token++;
+    state.rolling = false;
+  }
+
+  function closeDraw() {
+    cancelRolling();
+    el.drawBackdrop.classList.remove("show");
+    el.drawSheet.classList.remove("open");
+    el.drawSheet.setAttribute("aria-hidden", "true");
+  }
+
+  function setStage(mode) {
+    el.drawStage.classList.remove("is-idle", "is-rolling", "is-result");
+    el.drawStage.classList.add("is-" + mode);
+  }
+
+  function startDraw(excludeId) {
+    if (state.rolling || state.busy) return;
+    state.rolling = true;
+    state.drawn = null;
+    state.pendingExclude = excludeId || null;
+    var token = ++state.token;
+
+    el.drawBtn.disabled = true;
+    el.drawBtn.textContent = "抽取中…";
+    el.rerollBtn.classList.remove("show");
+    el.confetti.innerHTML = "";
+    hidePool();
+    setStage("rolling");
+
+    var start = performance.now();
+    var total = reduceMotion ? 0 : 1600;
+    var delay = 50;
+    function tick() {
+      if (token !== state.token) return;
+      var elapsed = performance.now() - start;
+      if (elapsed >= total) {
+        reveal();
+        return;
+      }
+      var g = randomGift();
+      el.rollGift.textContent = fmt(g.amount) + " 斤";
+      el.rollName.textContent = g.sender;
+      delay *= 1.14;
+      setTimeout(tick, delay);
+    }
+    tick();
+  }
+
+  function reveal() {
+    state.rolling = false;
+    state.draws++;
+
+    // 预览参数指定隐藏奖，或累计抽满 HIDDEN_AT 次，必出隐藏大奖
+    var g;
+    if (!state.hiddenGiven && ((forcedId === "debt" && state.draws === 1) || state.draws >= HIDDEN_AT)) {
+      g = HIDDEN_GIFT;
+      state.hiddenGiven = true;
+    } else {
+      g = randomGift(state.pendingExclude);
+    }
+    state.pendingExclude = null;
+    state.drawn = g;
+
+    var r = rarityOf(g);
+    el.drawStage.setAttribute("data-rarity", g.rarity);
+    el.drawRarity.textContent = g.hidden ? "✦ 隐藏大奖" : "★ " + r.label;
+    el.drawMono.textContent = g.mono;
+    el.drawResName.textContent = fmt(g.amount) + " " + (g.unit || CFG.unit) + " · " + g.label;
+    el.drawResFrom.textContent = "来自 " + g.sender;
+    el.drawResFlavor.textContent = g.flavor;
+
+    setStage("result");
+    showPool();
+    el.drawBtn.disabled = false;
+    el.drawBtn.textContent = "查看赠送凭证";
+    // 隐藏大奖就是终点了，不再给重抽
+    if (g.hidden) {
+      el.rerollBtn.classList.remove("show");
+    } else {
+      el.rerollBtn.classList.add("show");
+    }
+    vibrate(g.hidden ? [30, 60, 40] : 25);
+    burstConfetti(r.color, g.hidden);
+    if (g.hidden) {
+      setTimeout(function () { toast("隐藏大奖：2.40 万亿元恒大债务，已锁定给你。", 2600); }, 700);
+    }
+  }
+
+  function burstConfetti(mainColor, big) {
+    if (reduceMotion) return;
+    var colors = big
+      ? [mainColor, "#FFE7B4", "#FFB74D", "#E5484D", "#FFD37A", "#FFFFFF"]
+      : [mainColor, "#FFD37A", "#FF6B70", "#7EE0B0", "#8FD6FF", "#FFFFFF"];
+    var html = "";
+    var count = big ? 44 : 28;
+    for (var i = 0; i < count; i++) {
+      var left = 6 + Math.random() * 88;
+      var w = 5 + Math.random() * 4;
+      var h = 8 + Math.random() * 5;
+      var dx = Math.round((Math.random() - 0.5) * 130);
+      var rot = Math.round(360 + Math.random() * 600);
+      var delay = (Math.random() * 0.18).toFixed(2);
+      var round = Math.random() > 0.6 ? "50%" : "2px";
+      html += '<i style="left:' + left + '%;width:' + w + 'px;height:' + h + 'px;background:' + colors[i % colors.length] +
+              ';border-radius:' + round + ';--dx:' + dx + 'px;--rot:' + rot + 'deg;animation-delay:' + delay + 's"></i>';
+    }
+    el.confetti.innerHTML = html;
+    setTimeout(function () { if (!state.rolling) el.confetti.innerHTML = ""; }, 1700);
+  }
+
+  el.drawBtn.addEventListener("click", function () {
+    if (state.rolling) return;
+    if (!state.drawn) {
+      startDraw();
+    } else {
+      openGiftSheet(state.drawn);
+    }
+  });
+
+  el.rerollBtn.addEventListener("click", function () {
+    if (state.rolling) return;
+    var prev = state.drawn;
+    startDraw(prev ? prev.id : null);
+  });
+
+  /* ================================================================
+   * 礼物凭证
+   * ================================================================ */
+  function renderCert(g) {
+    el.cert.classList.toggle("debt", !!g.hidden);
+    el.certNo.textContent = "NO. 0" + (100 + Math.floor(Math.random() * 900));
+    el.certSender.textContent = g.sender;
+    el.certTitle.textContent = g.certTitle;
+    el.certAmountNum.textContent = fmt(g.amount);
+    el.certAmountUnit.textContent = g.unit || CFG.unit;
+    el.certCn.textContent = g.amountCn;
+    el.certLine.textContent = g.certLine;
+    el.certQuote.textContent = g.quote;
+    el.certSeal.innerHTML = g.seal[0] + "<br>" + g.seal[1];
+    el.acceptBtn.textContent = g.acceptLabel || "含泪收下";
+    el.acceptNote.textContent = g.acceptNote || "拆开后即视为同意接受这份沉甸甸的祝福";
+  }
+
+  function openGiftSheet(g) {
+    renderCert(g);
+    closeDraw();
+    setTimeout(function () {
+      el.backdrop.classList.add("show");
+      el.sheet.classList.add("open");
+      el.sheet.setAttribute("aria-hidden", "false");
+    }, 240);
+  }
+
+  function closeSheet() {
+    el.backdrop.classList.remove("show");
+    el.sheet.classList.remove("open");
+    el.sheet.setAttribute("aria-hidden", "true");
+  }
+
+  el.banner.addEventListener("click", function () {
+    if (state.busy || state.postcardOpen) return;
+    if (state.accepted) {
+      // 债务模式：可再次翻出明信片
+      if (state.debt) openPostcard();
+      return;
+    }
+    openDraw();
+  });
+  el.drawBackdrop.addEventListener("click", closeDraw);
+  el.drawClose.addEventListener("click", closeDraw);
+  el.backdrop.addEventListener("click", closeSheet);
+  el.sheetClose.addEventListener("click", closeSheet);
+  el.postcardBtn.addEventListener("click", function () {
+    vibrate(20);
+    closePostcard();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (el.offerSheet.classList.contains("open")) { closeOffer(); return; }
+    if (state.postcardOpen) { closePostcard(); return; }
+    closeDraw();
+    closeSheet();
+  });
+
+  el.bellBtn.addEventListener("click", function () {
+    if (state.debt) {
+      toast("圣诞老人给你发了 1 条新消息：债慢慢还，利息不等人。");
+    } else if (state.accepted) {
+      toast("圣诞老人给你发了 1 条新消息：记得添衣，别添膘。");
+    } else {
+      toast("你有 1 条未读赠礼提醒，快去抽一份看看。");
+    }
+  });
+
+  el.topupBtn.addEventListener("click", function () {
+    if (state.debt) {
+      toast("保证金不足，请先还清 2.40 万亿元欠款。");
+    } else if (state.accepted) {
+      toast("圣诞期间热量免费供应，请直接开吃。");
+    } else {
+      toast("圣诞期间暂停转入，建议直接吃。");
+    }
+  });
+
+  /* ================================================================
+   * 接受赠礼 → 入账
+   * ================================================================ */
+  el.acceptBtn.addEventListener("click", function () {
+    if (state.busy || state.accepted || !state.drawn) return;
+    state.busy = true;
+    vibrate(30);
+    closeSheet();
+    setTimeout(startCredit, 340);
+  });
+
+  function startCredit() {
+    var g = state.drawn;
+    var isDebt = (g.dir || 1) < 0;
+    el.creditLabel.textContent = g.creditLabel || "正在入账";
+    el.creditSub.textContent = g.creditSub || (g.sender + " 正在为你签署赠送凭证…");
+    el.creditUnit.textContent = g.unit || CFG.unit;
+    el.creditNum.textContent = (isDebt ? "−" : "") + "0.00";
+    el.creditBar.style.width = "0%";
+    el.credit.classList.add("show");
+
+    var dur = reduceMotion ? 100 : 1600;
+    var t0 = performance.now();
+    function step() {
+      var p = Math.min(1, Math.max(0, (performance.now() - t0) / dur));
+      el.creditNum.textContent = (isDebt ? "−" : "") + fmt(g.amount * p);
+      el.creditBar.style.width = (p * 100).toFixed(1) + "%";
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        setTimeout(finishCredit, 420);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function finishCredit() {
+    var g = state.drawn;
+    var dir = g.dir || 1;
+    var unit = g.unit || CFG.unit;
+    var isDebt = dir < 0;
+
+    el.credit.classList.remove("show");
+    state.accepted = true;
+    state.busy = false;
+
+    if (isDebt) {
+      // 隐藏大奖：钱包从「斤」切到货币账户
+      state.debt = true;
+      CFG.before = 0;
+      CFG.unit = unit;
+      state.balance = 0;
+      el.hero.classList.add("debt");
+      el.balanceUnit.textContent = unit;
+      el.banner.classList.add("done", "debt");
+      el.bannerTitle.textContent = "隐藏大奖已到账";
+      el.bannerSub.textContent = fmt(g.amount) + " " + unit + " " + g.label + "已入账";
+      el.topupBtn.textContent = "补充保证金";
+      el.pushTitle.textContent = g.sender + "赠送的 " + trimNum(g.amount) + " " + unit + g.label + "已到账";
+      el.banner.querySelector(".banner-done-tag").textContent = "看明信片";
+      el.payPanel.classList.add("debt-mode");
+    } else {
+      // 横幅变为已到账
+      el.banner.classList.add("done");
+      el.bannerTitle.textContent = g.sender + "赠礼已到账";
+      el.bannerSub.textContent = fmt(g.amount) + " 斤" + g.label + "已入账";
+      el.topupBtn.textContent = "补充热量";
+      el.pushTitle.textContent = g.sender + "赠送的 " + trimNum(g.amount) + " 斤" + g.label + "已到账";
+    }
+
+    // 还款计划：按抽中的礼物填充
+    el.payTitle.textContent = g.payTitle;
+    el.payBtn.textContent = "立即还清";
+    el.segBtns.forEach(function (btn, i) {
+      var tab = g.tabs[i] || { label: "", note: "" };
+      btn.textContent = tab.label;
+      btn.setAttribute("data-note", tab.note);
+      btn.classList.toggle("active", i === 0);
+      btn.setAttribute("aria-selected", i === 0 ? "true" : "false");
+    });
+    el.segNote.textContent = g.tabs[0].note;
+    state.fails = 0;
+    state.lastToast = -1;
+
+    var to = CFG.before + dir * g.amount;
+    el.payPanel.classList.add("show");
+    el.replayRow.classList.add("show");
+
+    if (isDebt) {
+      // 债务：先收下 → 翻出明信片 → 收好明信片后再揭晓账户与下跌曲线
+      state.balance = to;
+      el.balanceNum.textContent = fmtSigned(0);
+      updateRemain();
+      updatePill();
+      setTimeout(openPostcard, 140);
+      return;
+    }
+
+    state.balance = to;
+    updateRemain();
+
+    // 推送条
+    el.push.classList.add("show");
+    setTimeout(function () { el.push.classList.remove("show"); }, 2800);
+
+    // 写入一条赠礼动态
+    addGiftRow(g);
+
+    // 余额滚动
+    el.balanceNum.classList.add("bump");
+    animateNumber(el.balanceNum, CFG.before, to, reduceMotion ? 0 : 1500, fmt, function () {
+      el.balanceNum.classList.remove("bump");
+      updatePill();
+      updateRemain();
+    });
+  }
+
+  /* ---------- 明信片 ---------- */
+  function openPostcard() {
+    state.postcardOpen = true;
+    el.postcard.classList.add("show");
+    el.postcard.setAttribute("aria-hidden", "false");
+  }
+
+  function closePostcard() {
+    if (!state.postcardOpen) return;
+    state.postcardOpen = false;
+    el.postcard.classList.remove("show");
+    el.postcard.setAttribute("aria-hidden", "true");
+    if (!state.debtRevealed) {
+      setTimeout(function () {
+        if (state.accepted && !state.debtRevealed) {
+          state.debtRevealed = true;
+          revealDebt();
+        }
+      }, 260);
+    }
+  }
+
+  // 收好明信片后：主界面资产正式入账（余额滚动 + 下跌曲线 + 标语）
+  function revealDebt() {
+    var g = state.drawn;
+    if (!g) return;
+    var unit = g.unit || CFG.unit;
+    var to = -g.amount;
+
+    // 推送条
+    el.push.classList.add("show");
+    setTimeout(function () { el.push.classList.remove("show"); }, 2800);
+
+    // 写入一条赠礼动态
+    addGiftRow(g);
+
+    // 资产走势卡 + 底部标语
+    el.assetFoot.textContent = "−" + fmt(g.amount) + " " + unit;
+    el.assetCard.classList.add("show");
+    el.slogan.classList.add("show");
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        el.assetCard.classList.add("play");
+      });
+    });
+    setTimeout(function () { toast("让每个人负起来。", 2600); }, 1700);
+
+    // 余额从 0 滚到 −2.40
+    el.balanceNum.classList.add("bump");
+    animateNumber(el.balanceNum, 0, to, reduceMotion ? 0 : 1500, fmtSigned, function () {
+      el.balanceNum.classList.remove("bump");
+      updatePill();
+      updateRemain();
+    });
+  }
+
+  function addGiftRow(g) {
+    var dir = g.dir || 1;
+    var unit = g.unit || CFG.unit;
+    var amt = dir * g.amount;
+    var li = document.createElement("li");
+    li.className = "is-new gift-row" + (g.hidden ? " debt-row" : "");
+    li.innerHTML =
+      '<span class="tx-ic gift' + (g.hidden ? " debt" : "") + '">' + (g.rowIcon || "礼") + '</span>' +
+      '<span class="tx-mid"><span class="tx-name">' + g.sender + '赠送 · ' + g.label + '</span><span class="tx-time">12月24日 · 刚刚</span></span>' +
+      '<span class="tx-amt ' + (amt >= 0 ? "up" : "down") + '">' + signed(amt) + ' ' + unit + '</span>';
+    el.ledger.insertBefore(li, el.ledger.firstChild);
+  }
+
+  /* ================================================================
+   * 还款计划
+   * ================================================================ */
+  el.segBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      el.segBtns.forEach(function (b) {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      el.segNote.classList.add("fade");
+      setTimeout(function () {
+        el.segNote.textContent = btn.getAttribute("data-note");
+        el.segNote.classList.remove("fade");
+      }, 140);
+    });
+  });
+
+  el.payBtn.addEventListener("click", function () {
+    var g = state.drawn;
+    if (!g) return;
+    if (state.fails >= CFG.failLimit) {
+      toast("今日还款额度已用完，节后再说吧。");
+      return;
+    }
+    state.fails++;
+    vibrate(18);
+
+    el.payBtn.classList.remove("shake");
+    void el.payBtn.offsetWidth;
+    el.payBtn.classList.add("shake");
+
+    // 再添一点
+    var unit = g.unit || CFG.unit;
+    var from = state.balance;
+    var to = state.balance + g.failAdd;
+    state.balance = to;
+    el.balanceNum.classList.add("bump");
+    animateNumber(el.balanceNum, from, to, reduceMotion ? 0 : 450, (g.dir || 1) < 0 ? fmtSigned : fmt, function () {
+      el.balanceNum.classList.remove("bump");
+      updatePill();
+      updateRemain();
+    });
+
+    // 动态
+    var li = document.createElement("li");
+    li.className = "is-new";
+    li.innerHTML =
+      '<span class="tx-ic ' + (g.hidden ? "debt" : "up") + '">' + (g.failIcon || "夜") + '</span>' +
+      '<span class="tx-mid"><span class="tx-name">' + g.failTx + '</span><span class="tx-time">12月24日 · 刚刚</span></span>' +
+      '<span class="tx-amt up">' + signed(g.failAdd) + ' ' + unit + '</span>';
+    el.ledger.insertBefore(li, el.ledger.firstChild);
+
+    // Toast（避免连续重复）
+    var lines = g.failLines;
+    var idx = Math.floor(Math.random() * lines.length);
+    if (idx === state.lastToast) idx = (idx + 1) % lines.length;
+    state.lastToast = idx;
+    toast(lines[idx]);
+
+    if (state.fails >= CFG.failLimit) {
+      el.payBtn.textContent = "今日额度已用完";
+      setTimeout(function () { toast(g.failEnd || "算了，圣诞快乐，开心最重要。"); }, 1400);
+    }
+  });
+
+  /* ================================================================
+   * 拒收 → 优惠方案 → 分摊结果 → 全家一起领
+   * ================================================================ */
+  var DEBT_PER_HEAD = 1731;   // 2.4 万亿摊到 14.08 亿人头上的人均结果
+  var FAMILY_MAX = 9;
+  var OFFER_LOAD_MS = 1900;
+  var offerTimer = null;
+
+  function offerIsDebt() {
+    return state.debt && state.accepted && state.drawn && state.drawn.hidden;
+  }
+
+  function showOfferPane(pane) {
+    [el.offerPane, el.offerLoading, el.offerResult].forEach(function (p) { p.classList.remove("show"); });
+    pane.classList.add("show");
+  }
+
+  function resetOffer() {
+    clearTimeout(offerTimer);
+    offerTimer = null;
+    showOfferPane(el.offerPane);
+    el.offerLoadBar.style.width = "0%";
+    el.offerLoadPct.textContent = "0%";
+    el.offerLoadHint.textContent = "正在计算人均债务";
+  }
+
+  function openOffer() {
+    resetOffer();
+    el.offerBackdrop.classList.add("show");
+    el.offerSheet.classList.add("open");
+    el.offerSheet.setAttribute("aria-hidden", "false");
+  }
+
+  function closeOffer() {
+    clearTimeout(offerTimer);
+    offerTimer = null;
+    [el.offerPane, el.offerLoading, el.offerResult].forEach(function (p) { p.classList.remove("show"); });
+    el.offerBackdrop.classList.remove("show");
+    el.offerSheet.classList.remove("open");
+    el.offerSheet.setAttribute("aria-hidden", "true");
+  }
+
+  el.offerBackdrop.addEventListener("click", closeOffer);
+  el.offerClose.addEventListener("click", closeOffer);
+  el.offerOkBtn.addEventListener("click", function () {
+    vibrate(18);
+    closeOffer();
+  });
+
+  el.rejectBtn.addEventListener("click", function () {
+    if (!offerIsDebt() || state.busy) return;
+    vibrate(18);
+    if (state.rejects === 0) {
+      // 第一次拒收：立即还清与拒收互换位置，并弹一句
+      state.rejects = 1;
+      el.payActions.classList.add("swapped");
+      toast("想peach");
+      return;
+    }
+    openOffer();
+  });
+
+  el.offerTakeBtn.addEventListener("click", function () {
+    vibrate(22);
+    showOfferPane(el.offerLoading);
+    el.offerLoadBar.style.width = "0%";
+    el.offerLoadPct.textContent = "0%";
+    el.offerLoadHint.textContent = "正在计算人均债务";
+    var t0 = performance.now();
+    var dur = reduceMotion ? 120 : OFFER_LOAD_MS;
+    function step() {
+      if (!el.offerLoading.classList.contains("show")) return;
+      var p = Math.min(1, Math.max(0, (performance.now() - t0) / dur));
+      el.offerLoadBar.style.width = (p * 100).toFixed(1) + "%";
+      el.offerLoadPct.textContent = Math.floor(p * 100) + "%";
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.offerLoadBar.style.width = "100%";
+        el.offerLoadPct.textContent = "100%";
+        el.offerLoadHint.textContent = "分摊完成";
+        offerTimer = setTimeout(showOfferResult, reduceMotion ? 80 : 420);
+      }
+    }
+    requestAnimationFrame(step);
+  });
+
+  function showOfferResult() {
+    if (!el.offerSheet.classList.contains("open")) return;
+    el.offerResNum.textContent = "−" + DEBT_PER_HEAD;
+    selectFamily(state.family || 1, true);
+    showOfferPane(el.offerResult);
+    vibrate([20, 40, 30]);
+  }
+
+  function buildFamilyButtons() {
+    var html = "";
+    for (var n = 1; n <= FAMILY_MAX; n++) {
+      html += '<button class="family-btn" type="button" data-n="' + n + '" aria-pressed="false">' + n + '人</button>';
+    }
+    el.familyPeople.innerHTML = html;
+    el.familyPeople.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest(".family-btn") : null;
+      if (!btn) return;
+      vibrate(10);
+      selectFamily(parseInt(btn.getAttribute("data-n"), 10));
+    });
+  }
+
+  function selectFamily(n, silent) {
+    if (!(n >= 1 && n <= FAMILY_MAX)) n = 1;
+    state.family = n;
+    var btns = el.familyPeople.querySelectorAll(".family-btn");
+    for (var i = 0; i < btns.length; i++) {
+      var on = parseInt(btns[i].getAttribute("data-n"), 10) === n;
+      btns[i].classList.toggle("active", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    el.familyTotalLabel.textContent = n + " 人合计应还";
+    el.familyTotalNum.textContent = "−" + (DEBT_PER_HEAD * n);
+    if (!silent) {
+      el.familyTotal.classList.remove("pop");
+      void el.familyTotal.offsetWidth;
+      el.familyTotal.classList.add("pop");
+    }
+  }
+
+  buildFamilyButtons();
+
+  /* ---------- 重新体验 ---------- */
+  el.replayBtn.addEventListener("click", function () { location.reload(); });
+
+  /* ---------- 启动画面 ---------- */
+  setTimeout(function () {
+    el.splash.classList.add("hide");
+  }, reduceMotion ? 0 : 1000);
+
+  /* ---------- 桌面端背景飘雪 ---------- */
+  (function snow() {
+    var canvas = $("#snow");
+    if (!canvas || reduceMotion || window.innerWidth < 640) return;
+    var ctx = canvas.getContext("2d");
+    var flakes = [];
+    var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var count = Math.round(W * H / 26000);
+      flakes = [];
+      for (var i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 0.8 + Math.random() * 2.2,
+          vy: 0.25 + Math.random() * 0.65,
+          sway: 0.4 + Math.random() * 0.9,
+          phase: Math.random() * Math.PI * 2,
+          a: 0.15 + Math.random() * 0.5
+        });
+      }
+    }
+
+    var last = performance.now();
+    function loop(now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.vy * dt * 60;
+        f.phase += 0.012;
+        f.x += Math.sin(f.phase) * f.sway * dt * 30;
+        if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+        if (f.x < -6) f.x = W + 6;
+        if (f.x > W + 6) f.x = -6;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255," + f.a + ")";
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    var rt;
+    window.addEventListener("resize", function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () {
+        if (window.innerWidth >= 640) resize();
+      }, 150);
+    });
+
+    resize();
+    requestAnimationFrame(loop);
+  })();
+
+})();
+</script>
+</body>
+</html>
